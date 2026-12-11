@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GraveLeases.Api/GraveLeases.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GraveLeases.Api.Tests/GraveLeases.Api.Tests.csproj" />
+  </Folder>
+</Solution>
