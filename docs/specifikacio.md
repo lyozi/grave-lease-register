@@ -1,4 +1,4 @@
-# Sírhely-bérleti nyilvántartó (Grave Lease Register)
+# Sírhelybérleti nyilvántartó (Grave Lease Register)
 
 ## Cél
 A temetői nyilvántartásokból gyakran hiányzik, hogy ki és meddig bérel egy sírhelyet. Az alkalmazás nyilvántartja a bérleteket, kiszámítja a lejáratukat, és nem enged szabálytalan rögzítést vagy hosszabbítást.

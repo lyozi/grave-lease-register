@@ -19,9 +19,9 @@ export const de: Texts = {
   row: 'Reihe',
   place: 'Platz',
   status: 'Status',
-  leaseholder: 'Berechtigte Person',
+  leaseholder: 'Nutzungsberechtigte Person',
   start: 'Beginn',
-  end: 'Ablauf',
+  end: 'Ablaufdatum',
   open: 'Öffnen',
   filter: 'Nach Status filtern',
   allStatuses: 'Alle Status',
@@ -33,12 +33,12 @@ export const de: Texts = {
   noLeases: 'Für dieses Grab besteht noch kein Nutzungsrecht.',
 
   renewTitle: 'Nutzungsrecht verlängern',
-  renewHint: 'Die berechtigte Person bleibt dieselbe. Beginn und Ablauf werden automatisch berechnet.',
+  renewHint: 'Die nutzungsberechtigte Person bleibt dieselbe. Beginn und Ablaufdatum werden automatisch berechnet.',
   renew: 'Verlängern',
   leaseRenewed: 'Das Nutzungsrecht wurde verlängert',
 
   recordTitle: 'Neues Nutzungsrecht eintragen',
-  recordHint: 'Der Ablauf wird automatisch berechnet.',
+  recordHint: 'Das Ablaufdatum wird automatisch berechnet.',
   save: 'Nutzungsrecht eintragen',
   leaseSaved: 'Das Nutzungsrecht wurde eingetragen',
 
@@ -57,7 +57,7 @@ export const de: Texts = {
   errors: {
     requestInvalid: 'Der Server konnte die Anfrage nicht verstehen.',
     graveNotFound: 'Dieses Grab ist nicht im Verzeichnis.',
-    leaseholderRequired: 'Geben Sie den Namen der berechtigten Person ein.',
+    leaseholderRequired: 'Geben Sie den Namen der nutzungsberechtigten Person ein.',
     startInvalid: 'Geben Sie ein gültiges Datum für den Beginn ein.',
     startInFuture: 'Der Beginn darf nicht in der Zukunft liegen.',
     leaseOverlaps:

@@ -6,14 +6,14 @@ namespace GraveLeases.Api.Data;
 public static class SampleData
 {
     /// <summary>Fills an empty database. Leaves one that has users alone.</summary>
-    public static void AddIfEmpty(RegisterDb db, DateOnly today)
+    public static void AddIfEmpty(RegisterDb db, DateOnly today, IConfiguration configuration)
     {
         if (db.Users.Any())
             return;
 
-        // Demo-only passwords, documented in README.md.
-        db.Users.Add(CreateUser("manager", "manager-demo", Roles.Manager));
-        db.Users.Add(CreateUser("viewer", "viewer-demo", Roles.Viewer));
+        // Demo-only passwords unless the settings replace them, as they do online. See README.md.
+        db.Users.Add(CreateUser("manager", configuration["Passwords:Manager"]!, Roles.Manager));
+        db.Users.Add(CreateUser("viewer", configuration["Passwords:Viewer"]!, Roles.Viewer));
 
         // 12 invented graves: 2 sections of 2 rows of 3 places.
         var graves = new List<Grave>();

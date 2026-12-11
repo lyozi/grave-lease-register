@@ -12,7 +12,8 @@ public class LeaseTests : ApiTest
 
     private record GraveJson(int Id, string Status, LeaseJson? LatestLease);
 
-    private record GraveDetailsJson(int Id, int Section, int Row, int Place, string Status, List<LeaseJson> Leases);
+    private record GraveDetailsJson(int Id, int Section, int Row, int Place, string Status, bool CanRenew,
+        List<LeaseJson> Leases);
 
     private record RefusalJson(string Code);
 
@@ -100,6 +101,42 @@ public class LeaseTests : ApiTest
         Assert.Equal("active", grave.Status);
         var listed = (await ListGraves(client)).Single(listed => listed.Id == graveId);
         Assert.Equal("2040-12-02", listed.LatestLease!.End);
+    }
+
+    // Midnight in Romania is 22:00 UTC in winter and 21:00 in summer.
+    [Theory]
+    [InlineData("2026-12-10", 21, "expiringSoon")]
+    [InlineData("2026-12-10", 22, "expired")]
+    [InlineData("2026-07-10", 20, "expiringSoon")]
+    [InlineData("2026-07-10", 21, "expired")]
+    public async Task AC3_Status_changes_at_midnight_in_Romania(string lastDay, int hour, string status)
+    {
+        Clock.Today = DateOnly.ParseExact(lastDay, "yyyy-MM-dd");
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, Clock.Today.AddYears(-25).ToString("yyyy-MM-dd")); // ends today
+
+        Clock.Time = new TimeOnly(hour, 30);
+
+        Assert.Equal(status, (await GetGrave(client, graveId)).Status);
+        Assert.Equal(status, (await ListGraves(client)).Single(grave => grave.Id == graveId).Status);
+    }
+
+    [Theory]
+    [InlineData(null, false)] // free
+    [InlineData("2002-03-12", false)] // active
+    [InlineData("2002-03-11", true)] // expiring soon
+    [InlineData("2001-12-10", true)] // expired
+    public async Task AC6_Grave_says_whether_its_lease_can_be_renewed(string? start, bool canRenew)
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        if (start is not null)
+            await RecordLease(client, graveId, start);
+
+        Assert.Equal(canRenew, (await GetGrave(client, graveId)).CanRenew);
     }
 
     // Today is 11 December 2026 and a lease lasts 25 years, so the start decides how long is left.
@@ -247,9 +284,21 @@ public class LeaseTests : ApiTest
         Assert.Equal(lease, grave.Leases[0]);
     }
 
+    [Fact]
+    public async Task AC4_Renewal_on_the_last_day_is_still_in_time()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2001-12-11"); // ends on 11 December 2026, which is today
+
+        var lease = await (await RenewLease(client, graveId)).Content.ReadFromJsonAsync<LeaseJson>();
+
+        Assert.Equal(("2026-12-12", "2051-12-12"), (lease!.Start, lease.End));
+    }
+
     // Today is 11 December 2026.
     [Theory]
-    [InlineData("2001-12-11", "2026-12-12", "2051-12-12")] // ends today, so the renewal is still in time
     [InlineData("2001-12-10", "2026-12-11", "2051-12-11")] // ended yesterday
     [InlineData("2001-12-01", "2026-12-11", "2051-12-11")] // ended on 1 December 2026
     public async Task AC5_Late_renewal_starts_on_the_day_of_renewal(

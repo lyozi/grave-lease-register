@@ -3,7 +3,7 @@ import { send, type ErrorCode, type ListedGrave, type Status } from './api'
 import { ErrorMessage, PageTitle, StatusLabel } from './parts'
 import { formatDate, type Texts } from './texts'
 
-type Filter = Status | 'all'
+export type Filter = Status | 'all'
 
 interface Props {
   t: Texts

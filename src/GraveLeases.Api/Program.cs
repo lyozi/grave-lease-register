@@ -37,9 +37,12 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RegisterDb>();
+    // Creates the file if there is none. SQLite's other mode, the write-ahead log that EF Core would choose,
+    // does not work on a network drive, which is where Azure keeps the file.
+    db.Database.ExecuteSqlRaw("PRAGMA journal_mode = DELETE");
     db.Database.Migrate();
     var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
-    SampleData.AddIfEmpty(db, clock.GetRomanianDate());
+    SampleData.AddIfEmpty(db, clock.GetRomanianDate(), app.Configuration);
 }
 
 // Our endpoints always send a body with a 400, so one without came from ASP.NET: the request could not be read.

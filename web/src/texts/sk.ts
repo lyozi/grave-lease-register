@@ -33,7 +33,7 @@ export const sk: Texts = {
   noLeases: 'Toto hrobové miesto zatiaľ nemá žiadny nájom.',
 
   renewTitle: 'Predĺženie nájmu',
-  renewHint: 'Nájomca zostáva rovnaký. Začiatok a koniec nového nájmu sa vypočítajú automaticky.',
+  renewHint: 'Nájomca zostáva ten istý. Začiatok a koniec nového nájmu sa vypočítajú automaticky.',
   renew: 'Predĺžiť',
   leaseRenewed: 'Nájom bol predĺžený',
 
@@ -45,8 +45,8 @@ export const sk: Texts = {
   statuses: {
     free: 'Voľné',
     active: 'Nájom platný',
-    expiringSoon: 'Nájom čoskoro uplynie',
-    expired: 'Nájom uplynul',
+    expiringSoon: 'Nájom sa čoskoro skončí',
+    expired: 'Nájom sa skončil',
   },
 
   roles: {

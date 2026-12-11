@@ -25,7 +25,7 @@ To work on the website, run `npm run dev --prefix web` beside the API and open h
 | `manager` | `manager-demo` | look and change |
 | `viewer` | `viewer-demo` | look |
 
-The passwords are public and for demonstration only. Never put real data in a register that uses them.
+The passwords are public and for demonstration only. The settings `Passwords__Manager` and `Passwords__Viewer` replace them, if set before the first start. Never put real data in a register that uses them.
 
 ## Test
 

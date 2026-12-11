@@ -19,6 +19,7 @@ interface Saved {
 export function GravePage({ t, graveId, user, onError }: Props) {
   const [grave, setGrave] = useState<GraveDetails | null>(null)
   const [error, setError] = useState<ErrorCode | null>(null)
+  const [renewError, setRenewError] = useState<ErrorCode | null>(null)
   const [saved, setSaved] = useState<Saved | null>(null)
 
   useEffect(() => {
@@ -39,8 +40,20 @@ export function GravePage({ t, graveId, user, onError }: Props) {
     await load()
   }
 
+  async function renew() {
+    setRenewError(null)
+    try {
+      const lease = await send<Lease>('POST', `/graves/${graveId}/renewal`)
+      await showSaved({ how: 'leaseRenewed', lease })
+    } catch (error) {
+      const code = onError(error)
+      setRenewError(code)
+      // Someone else has just renewed it: show their lease.
+      if (code === 'leaseStillActive') await load()
+    }
+  }
+
   const isManager = user.role === 'manager'
-  const canRenew = grave?.status === 'expiringSoon' || grave?.status === 'expired'
 
   return (
     <>
@@ -62,10 +75,8 @@ export function GravePage({ t, graveId, user, onError }: Props) {
           <h2>{t.leases}</h2>
           <LeaseTable t={t} leases={grave.leases} />
 
-          {isManager && canRenew && (
-            <RenewForm t={t} graveId={graveId} onError={onError}
-              onSaved={(lease) => showSaved({ how: 'leaseRenewed', lease })} />
-          )}
+          <ErrorMessage t={t} code={renewError} />
+          {isManager && grave.canRenew && <RenewForm t={t} onRenew={renew} />}
           {isManager && (
             <RecordForm t={t} graveId={graveId} onError={onError}
               onSaved={(lease) => showSaved({ how: 'leaseSaved', lease })} />
@@ -101,26 +112,20 @@ function LeaseTable({ t, leases }: { t: Texts; leases: Lease[] }) {
   )
 }
 
-interface FormProps {
+interface RecordFormProps {
   t: Texts
   graveId: string
   onError: (error: unknown) => ErrorCode
   onSaved: (lease: Lease) => Promise<void>
 }
 
-function RenewForm({ t, graveId, onError, onSaved }: FormProps) {
-  const [error, setError] = useState<ErrorCode | null>(null)
+function RenewForm({ t, onRenew }: { t: Texts; onRenew: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
-    setError(null)
-    try {
-      await onSaved(await send<Lease>('POST', `/graves/${graveId}/renewal`))
-    } catch (error) {
-      setError(onError(error))
-    }
+    await onRenew()
     setBusy(false)
   }
 
@@ -128,13 +133,13 @@ function RenewForm({ t, graveId, onError, onSaved }: FormProps) {
     <form onSubmit={submit}>
       <h2>{t.renewTitle}</h2>
       <p>{t.renewHint}</p>
-      <ErrorMessage t={t} code={error} />
       <button className="primary" disabled={busy}>{t.renew}</button>
     </form>
   )
 }
 
-function RecordForm({ t, graveId, onError, onSaved }: FormProps) {
+function RecordForm({ t, graveId, onError, onSaved }: RecordFormProps) {
+  const [start, setStart] = useState('')
   const [error, setError] = useState<ErrorCode | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -151,6 +156,7 @@ function RecordForm({ t, graveId, onError, onSaved }: FormProps) {
         start: input.get('start'),
       })
       form.reset()
+      setStart('')
       await onSaved(lease)
     } catch (error) {
       setError(onError(error))
@@ -169,8 +175,11 @@ function RecordForm({ t, graveId, onError, onSaved }: FormProps) {
       </label>
       <label>
         {t.start}
-        <input name="start" type="date" aria-invalid={error === 'startInvalid' || error === 'startInFuture'} />
+        <input name="start" type="date" onChange={(event) => setStart(event.target.value)}
+          aria-invalid={error === 'startInvalid' || error === 'startInFuture'} />
       </label>
+      {/* The date box follows the browser's language. This repeats the date in the chosen one. */}
+      {start && <p>{formatDate(start, t.locale)}</p>}
       <ErrorMessage t={t} code={error} />
       <button className="primary" disabled={busy}>{t.save}</button>
     </form>

@@ -73,7 +73,7 @@ A small web app that lists a cemetery's graves and the state of each lease. A ma
 19. As a manager, I want an empty leaseholder name refused, so that every lease names someone.
 20. As a manager, I want an overlapping lease refused, so that a grave is never leased twice at once.
 21. As a manager, I want to record a lease for a new leaseholder on an expired grave, so that the grave can be used again.
-22. As a manager, I want what I typed kept after an error, so that I only correct the mistake.
+22. As a manager, I want what I typed kept when it is refused, so that I only correct the mistake.
 
 ### Renewing a lease
 
@@ -102,7 +102,7 @@ A small web app that lists a cemetery's graves and the state of each lease. A ma
 - **Clock.** The current time is supplied to the app rather than read directly, so a test can set the date.
 - **Data.** Graves (unique by section, row and place), leases (grave, leaseholder, start, end) and users (name, password hash, role). Dates have no time part. Status is calculated on reading and never stored, because it changes overnight.
 - **API.** Log in, log out, who am I, list graves, one grave with its leases, record a lease, renew the latest lease.
-- **Refusals.** Not logged in is 401, not allowed is 403, invalid input is 400, and a broken lease rule is 409. Each 400 and 409 carries a stable code that the frontend translates; the API sends no sentences for display.
+- **Refusals.** Not logged in is 401, not allowed is 403, invalid input is 400, and a broken lease rule is 409. Each 400, 404 from the register and 409 carries a stable code that the frontend translates; the API sends no sentences for display.
 - **Simultaneous changes.** Checking the rules and saving happen in one write transaction, so of two simultaneous renewals one succeeds and the other is refused.
 - **Login.** A cookie that scripts cannot read and other sites cannot send. Two sample users are created on first start. Their passwords are documented as demo-only.
 - **Languages.** Hungarian is the default. A missing translation fails the frontend build.

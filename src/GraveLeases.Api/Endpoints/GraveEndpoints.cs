@@ -8,7 +8,8 @@ public record LeaseResponse(int Id, string Leaseholder, DateOnly Start, DateOnly
 
 public record GraveResponse(int Id, int Section, int Row, int Place, string Status, LeaseResponse? LatestLease);
 
-public record GraveDetailsResponse(int Id, int Section, int Row, int Place, string Status, List<LeaseResponse> Leases);
+public record GraveDetailsResponse(int Id, int Section, int Row, int Place, string Status, bool CanRenew,
+    List<LeaseResponse> Leases);
 
 public record LeaseRequest(string? Leaseholder, string? Start);
 
@@ -20,8 +21,10 @@ public static class GraveEndpoints
     {
         api.MapGet("/graves", ListGraves);
         api.MapGet("/graves/{id}", GetGrave);
-        api.MapPost("/graves/{id}/leases", RecordLease).RequireAuthorization(policy => policy.RequireRole(Roles.Manager));
-        api.MapPost("/graves/{id}/renewal", RenewLease).RequireAuthorization(policy => policy.RequireRole(Roles.Manager));
+
+        var managerOnly = api.MapGroup("").RequireAuthorization(policy => policy.RequireRole(Roles.Manager));
+        managerOnly.MapPost("/graves/{id}/leases", RecordLease);
+        managerOnly.MapPost("/graves/{id}/renewal", RenewLease);
     }
 
     private static async Task<IResult> ListGraves(RegisterDb db, TimeProvider clock)
@@ -44,8 +47,10 @@ public static class GraveEndpoints
         if (grave is null)
             return Results.NotFound(new RefusalResponse(Refusals.GraveNotFound));
 
+        var today = clock.GetRomanianDate();
         return Results.Ok(new GraveDetailsResponse(grave.Id, grave.Section, grave.Row, grave.Place,
-            LeaseRules.GetStatus(grave.Leases, clock.GetRomanianDate()),
+            LeaseRules.GetStatus(grave.Leases, today),
+            LeaseRules.FindRenewalRefusal(grave.Leases, today) is null,
             grave.Leases.OrderByDescending(lease => lease.End).Select(ToResponse).ToList()));
     }
 
@@ -64,7 +69,7 @@ public static class GraveEndpoints
             return Results.BadRequest(new RefusalResponse(Refusals.StartInvalid));
 
         var leaseholder = request.Leaseholder ?? "";
-        var refusal = LeaseRules.FindRefusal(grave.Leases, leaseholder, start, clock.GetRomanianDate());
+        var refusal = LeaseRules.FindRecordingRefusal(grave.Leases, leaseholder, start, clock.GetRomanianDate());
         if (refusal == Refusals.LeaseOverlaps)
             return Results.Conflict(new RefusalResponse(refusal));
         if (refusal is not null)

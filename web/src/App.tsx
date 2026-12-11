@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getErrorCode, send, type ErrorCode, type Status, type User } from './api'
-import { GraveList } from './GraveList'
+import { getErrorCode, send, type ErrorCode, type User } from './api'
+import { GraveList, type Filter } from './GraveList'
 import { GravePage } from './GravePage'
 import { LoginForm } from './LoginForm'
 import { ErrorMessage } from './parts'
@@ -17,7 +17,7 @@ export function App() {
   const [sessionEnded, setSessionEnded] = useState(false)
   const [error, setError] = useState<ErrorCode | null>(null)
   const [graveId, setGraveId] = useState(readGraveId)
-  const [filter, setFilter] = useState<Status | 'all'>('all') // kept here, so it outlives a visit to a grave
+  const [filter, setFilter] = useState<Filter>('all') // kept here, so it outlives a visit to a grave
   const t = languages[language]
 
   useEffect(() => {

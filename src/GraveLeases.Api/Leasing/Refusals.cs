@@ -1,6 +1,6 @@
 namespace GraveLeases.Api.Leasing;
 
-/// <summary>The codes for what the API refuses. The website turns each one into a sentence.</summary>
+/// <summary>The codes for what the API refuses. The website turns each one into a sentence: add new ones to web/src/api.ts too.</summary>
 public static class Refusals
 {
     public const string RequestInvalid = "requestInvalid";

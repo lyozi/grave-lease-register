@@ -7,7 +7,7 @@ public static class LeaseRules
     private const int ExpiringSoonDays = 90;
 
     /// <summary>The reason a lease may not be recorded. Null if it may.</summary>
-    public static string? FindRefusal(List<Lease> leases, string leaseholder, DateOnly start, DateOnly today)
+    public static string? FindRecordingRefusal(List<Lease> leases, string leaseholder, DateOnly start, DateOnly today)
     {
         if (string.IsNullOrWhiteSpace(leaseholder))
             return Refusals.LeaseholderRequired;
@@ -29,9 +29,9 @@ public static class LeaseRules
     public static string? FindRenewalRefusal(List<Lease> leases, DateOnly today) =>
         GetStatus(leases, today) switch
         {
+            GraveStatus.ExpiringSoon or GraveStatus.Expired => null,
             GraveStatus.Free => Refusals.NoLeaseToRenew,
-            GraveStatus.Active => Refusals.LeaseStillActive,
-            _ => null,
+            _ => Refusals.LeaseStillActive,
         };
 
     /// <summary>The lease that follows the latest one, for the same leaseholder.</summary>

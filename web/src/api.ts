@@ -31,6 +31,7 @@ export interface ListedGrave extends Grave {
 
 /** One grave with all its leases, the latest first. */
 export interface GraveDetails extends Grave {
+  canRenew: boolean
   leases: Lease[]
 }
 

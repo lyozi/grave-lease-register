@@ -4,7 +4,7 @@ export const hu: Texts = {
   languageName: 'Magyar',
   locale: 'hu-HU',
 
-  appName: 'Sírhely-bérleti nyilvántartó',
+  appName: 'Sírhelybérleti nyilvántartó',
   language: 'Nyelv',
   loading: 'Betöltés…',
   tryAgain: 'Újrapróbálás',
