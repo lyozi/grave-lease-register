@@ -14,16 +14,17 @@ public abstract class ApiTest : IDisposable
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("grave-leases-");
     private readonly List<WebApplicationFactory<Program>> _apps = [];
 
+    // Pooling keeps the file open after use, which would stop Dispose from deleting it.
+    protected string Connection => $"Data Source={Path.Combine(_directory.FullName, "test.db")};Pooling=False";
+
     protected TestClock Clock { get; } = new(new DateOnly(2026, 12, 11));
 
     /// <summary>Starts a copy of the app. A second call uses the same database, like a restart.</summary>
     protected WebApplicationFactory<Program> StartApp()
     {
-        // Pooling keeps the file open after use, which would stop Dispose from deleting it.
-        var connection = $"Data Source={Path.Combine(_directory.FullName, "test.db")};Pooling=False";
         var app = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
-            host.UseSetting("ConnectionStrings:Register", connection);
+            host.UseSetting("ConnectionStrings:Register", Connection);
             host.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Clock));
         });
         _apps.Add(app);

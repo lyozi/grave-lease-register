@@ -1,9 +1,10 @@
 namespace GraveLeases.Api.Tests;
 
-/// <summary>A clock that shows noon UTC on the date the test sets.</summary>
+/// <summary>A clock that shows the date and time (UTC) the test sets, noon by default.</summary>
 public class TestClock(DateOnly today) : TimeProvider
 {
     public DateOnly Today { get; set; } = today;
+    public TimeOnly Time { get; set; } = new(12, 0);
 
-    public override DateTimeOffset GetUtcNow() => new(Today, new TimeOnly(12, 0), TimeSpan.Zero);
+    public override DateTimeOffset GetUtcNow() => new(Today, Time, TimeSpan.Zero);
 }

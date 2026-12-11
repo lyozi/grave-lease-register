@@ -1,0 +1,47 @@
+namespace GraveLeases.Api.Leasing;
+
+/// <summary>The rules in docs/spec.md. Nothing here knows about HTTP or the database.</summary>
+public static class LeaseRules
+{
+    private const int LengthInYears = 25;
+    private const int ExpiringSoonDays = 90;
+
+    /// <summary>The reason a lease may not be recorded. Null if it may.</summary>
+    public static string? FindRefusal(List<Lease> leases, string leaseholder, DateOnly start, DateOnly today)
+    {
+        if (string.IsNullOrWhiteSpace(leaseholder))
+            return Refusals.LeaseholderRequired;
+        if (start > today)
+            return Refusals.StartInFuture;
+        if (leases.Any(lease => start <= lease.End && GetEnd(start) >= lease.Start))
+            return Refusals.LeaseOverlaps;
+        return null;
+    }
+
+    public static Lease CreateLease(string leaseholder, DateOnly start) => new()
+    {
+        Leaseholder = leaseholder.Trim(),
+        Start = start,
+        End = GetEnd(start),
+    };
+
+    /// <summary>The lease that decides the grave's status. Null if the grave has none.</summary>
+    public static Lease? FindLatest(List<Lease> leases) => leases.MaxBy(lease => lease.End);
+
+    public static string GetStatus(List<Lease> leases, DateOnly today)
+    {
+        var latest = FindLatest(leases);
+        if (latest is null)
+            return GraveStatus.Free;
+
+        var daysLeft = latest.End.DayNumber - today.DayNumber;
+        if (daysLeft < 0)
+            return GraveStatus.Expired;
+        if (daysLeft <= ExpiringSoonDays)
+            return GraveStatus.ExpiringSoon;
+        return GraveStatus.Active;
+    }
+
+    // AddYears turns 29 February into 28 February when the end year is not a leap year.
+    private static DateOnly GetEnd(DateOnly start) => start.AddYears(LengthInYears);
+}

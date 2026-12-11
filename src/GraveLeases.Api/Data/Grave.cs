@@ -1,3 +1,5 @@
+using GraveLeases.Api.Leasing;
+
 namespace GraveLeases.Api.Data;
 
 /// <summary>One grave, found by its section, row and place.</summary>
@@ -7,4 +9,5 @@ public class Grave
     public int Section { get; set; }
     public int Row { get; set; }
     public int Place { get; set; }
+    public List<Lease> Leases { get; set; } = [];
 }

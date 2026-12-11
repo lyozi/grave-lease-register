@@ -1,3 +1,4 @@
+using GraveLeases.Api;
 using GraveLeases.Api.Data;
 using GraveLeases.Api.Endpoints;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -33,7 +34,8 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RegisterDb>();
     db.Database.Migrate();
-    SampleData.AddIfEmpty(db);
+    var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+    SampleData.AddIfEmpty(db, clock.GetRomanianDate());
 }
 
 app.UseAuthentication();

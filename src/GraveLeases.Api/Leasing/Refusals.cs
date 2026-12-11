@@ -1,0 +1,11 @@
+namespace GraveLeases.Api.Leasing;
+
+/// <summary>The codes for what the API refuses. The website turns each one into a sentence.</summary>
+public static class Refusals
+{
+    public const string GraveNotFound = "graveNotFound";
+    public const string LeaseholderRequired = "leaseholderRequired";
+    public const string StartInvalid = "startInvalid";
+    public const string StartInFuture = "startInFuture";
+    public const string LeaseOverlaps = "leaseOverlaps";
+}

@@ -10,7 +10,7 @@ Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 dotnet run --project src/GraveLeases.Api
 ```
 
-The API starts on http://localhost:5080. On the first start it creates its database, `src/GraveLeases.Api/grave-leases.db`, with invented graves and two users.
+The API starts on http://localhost:5080. On the first start it creates its database, `src/GraveLeases.Api/grave-leases.db`, with invented graves, leases and two users.
 
 ## Sample users
 
