@@ -156,6 +156,122 @@ public class LeaseTests : ApiTest
         Assert.Equal(HttpStatusCode.Created, (await RecordLease(client, graveId, "2026-12-11")).StatusCode);
     }
 
+    // A lease lasts 25 years, so each start decides on which day the lease to renew ends.
+    [Theory]
+    [InlineData("2002-03-11", "2027-03-12", "2052-03-12")] // ends in 90 days
+    [InlineData("2002-01-10", "2027-01-11", "2052-01-11")] // AC4: ends on 10 January 2027
+    [InlineData("2001-12-11", "2026-12-12", "2051-12-12")] // ends today
+    [InlineData("2001-12-10", "2026-12-11", "2051-12-11")] // ended yesterday
+    [InlineData("2001-12-01", "2026-12-11", "2051-12-11")] // AC5: ended on 1 December 2026
+    public async Task AC4_AC5_Renewal_starts_after_the_old_lease_or_today_if_late(
+        string start, string newStart, string newEnd)
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, start, "Teszt Elek");
+        var old = Assert.Single((await GetGrave(client, graveId)).Leases);
+
+        var response = await RenewLease(client, graveId);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var lease = await response.Content.ReadFromJsonAsync<LeaseJson>();
+        Assert.Equal(new LeaseJson(lease!.Id, "Teszt Elek", newStart, newEnd), lease);
+        var grave = await GetGrave(client, graveId);
+        Assert.Equal([lease, old], grave.Leases);
+        Assert.Equal("active", grave.Status);
+    }
+
+    [Fact]
+    public async Task AC2_Renewal_from_29_February_ends_on_28_February()
+    {
+        Clock.Today = new DateOnly(2028, 2, 1);
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2003-02-28");
+
+        var lease = await (await RenewLease(client, graveId)).Content.ReadFromJsonAsync<LeaseJson>();
+
+        Assert.Equal(("2028-02-29", "2053-02-28"), (lease!.Start, lease.End));
+    }
+
+    [Fact]
+    public async Task AC5_Late_renewal_starts_on_the_day_it_is_in_Romania()
+    {
+        Clock.Today = new DateOnly(2026, 12, 10);
+        Clock.Time = new TimeOnly(22, 30); // already 00:30 on 11 December in Romania
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2001-12-01");
+
+        var lease = await (await RenewLease(client, graveId)).Content.ReadFromJsonAsync<LeaseJson>();
+
+        Assert.Equal("2026-12-11", lease!.Start);
+    }
+
+    [Fact]
+    public async Task Renewal_continues_the_latest_lease_not_the_last_recorded_one()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2002-01-10", "Teszt Elek");
+        await RecordLease(client, graveId, "1970-01-10", "Minta Anna");
+
+        var lease = await (await RenewLease(client, graveId)).Content.ReadFromJsonAsync<LeaseJson>();
+
+        Assert.Equal(("Teszt Elek", "2027-01-11"), (lease!.Leaseholder, lease.Start));
+    }
+
+    [Fact]
+    public async Task AC6_Active_lease_cannot_be_renewed_even_if_an_older_one_has_expired()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "1970-01-10");
+        await RecordLease(client, graveId, "2002-03-12"); // ends in 91 days
+        var before = await GetGrave(client, graveId);
+
+        var response = await RenewLease(client, graveId);
+
+        await AssertRefused(response, HttpStatusCode.Conflict, "leaseStillActive");
+        Assert.Equal(before.Leases, (await GetGrave(client, graveId)).Leases);
+    }
+
+    [Fact]
+    public async Task AC6_Grave_without_a_lease_cannot_be_renewed()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+
+        await AssertRefused(await RenewLease(client, graveId), HttpStatusCode.Conflict, "noLeaseToRenew");
+        Assert.Empty((await GetGrave(client, graveId)).Leases);
+    }
+
+    [Theory]
+    [InlineData("2002-01-10")] // expiring soon
+    [InlineData("2001-12-01")] // expired
+    public async Task AC6_Simultaneous_renewals_save_one_lease(string start)
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, start);
+
+        // Task.Run starts each request on its own thread, so they really run at the same time.
+        var requests = Enumerable.Range(0, 10).Select(_ => Task.Run(() => RenewLease(client, graveId)));
+        var responses = await Task.WhenAll(requests);
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        foreach (var refused in responses.Where(response => response.StatusCode != HttpStatusCode.Created))
+            await AssertRefused(refused, HttpStatusCode.Conflict, "leaseStillActive");
+        Assert.Equal(2, (await GetGrave(client, graveId)).Leases.Count);
+    }
+
     [Theory]
     [InlineData("2026-12-11")]
     [InlineData("2044-02-29")]
@@ -204,6 +320,7 @@ public class LeaseTests : ApiTest
 
         await AssertRefused(await client.GetAsync("/api/graves/9999"), HttpStatusCode.NotFound, "graveNotFound");
         await AssertRefused(await RecordLease(client, 9999, "2026-12-01"), HttpStatusCode.NotFound, "graveNotFound");
+        await AssertRefused(await RenewLease(client, 9999), HttpStatusCode.NotFound, "graveNotFound");
     }
 
     [Fact]
@@ -220,12 +337,27 @@ public class LeaseTests : ApiTest
     }
 
     [Fact]
-    public async Task AC8_Without_a_login_nothing_is_shown_or_recorded()
+    public async Task AC8_Viewer_cannot_renew()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "viewer");
+        var graveId = (await ListGraves(client)).First(grave => grave.Status == "expired").Id;
+        var before = await GetGrave(client, graveId);
+
+        var response = await RenewLease(client, graveId);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(before.Leases, (await GetGrave(client, graveId)).Leases);
+    }
+
+    [Fact]
+    public async Task AC8_Without_a_login_nothing_is_shown_recorded_or_renewed()
     {
         var client = StartApp().CreateClient();
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/graves/1")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await RecordLease(client, 1, "2026-12-01")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RenewLease(client, 1)).StatusCode);
     }
 
     private static async Task AssertRefused(HttpResponseMessage response, HttpStatusCode status, string code)
@@ -237,6 +369,9 @@ public class LeaseTests : ApiTest
     private static Task<HttpResponseMessage> RecordLease(
         HttpClient client, int graveId, string? start, string? leaseholder = "Minta Anna") =>
         client.PostAsJsonAsync($"/api/graves/{graveId}/leases", new { leaseholder, start });
+
+    private static Task<HttpResponseMessage> RenewLease(HttpClient client, int graveId) =>
+        client.PostAsync($"/api/graves/{graveId}/renewal", null);
 
     private static async Task<GraveDetailsJson> GetGrave(HttpClient client, int graveId) =>
         (await client.GetFromJsonAsync<GraveDetailsJson>($"/api/graves/{graveId}"))!;

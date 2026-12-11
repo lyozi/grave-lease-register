@@ -25,6 +25,18 @@ public static class LeaseRules
         End = GetEnd(start),
     };
 
+    /// <summary>The reason the grave's latest lease may not be renewed. Null if it may.</summary>
+    public static string? FindRenewalRefusal(List<Lease> leases, DateOnly today) => GetStatus(leases, today) switch
+    {
+        GraveStatus.Free => Refusals.NoLeaseToRenew,
+        GraveStatus.Active => Refusals.LeaseStillActive,
+        _ => null,
+    };
+
+    /// <summary>The lease that follows the given one, for the same leaseholder.</summary>
+    public static Lease CreateRenewal(Lease latest, DateOnly today) =>
+        CreateLease(latest.Leaseholder, latest.End >= today ? latest.End.AddDays(1) : today);
+
     /// <summary>The lease that decides the grave's status. Null if the grave has none.</summary>
     public static Lease? FindLatest(List<Lease> leases) => leases.MaxBy(lease => lease.End);
 

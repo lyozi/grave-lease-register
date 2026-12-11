@@ -21,6 +21,7 @@ public static class GraveEndpoints
         api.MapGet("/graves", ListGraves);
         api.MapGet("/graves/{id}", GetGrave);
         api.MapPost("/graves/{id}/leases", RecordLease).RequireAuthorization(policy => policy.RequireRole(Roles.Manager));
+        api.MapPost("/graves/{id}/renewal", RenewLease).RequireAuthorization(policy => policy.RequireRole(Roles.Manager));
     }
 
     private static async Task<IResult> ListGraves(RegisterDb db, TimeProvider clock)
@@ -70,6 +71,29 @@ public static class GraveEndpoints
             return Results.BadRequest(new RefusalResponse(refusal));
 
         var lease = LeaseRules.CreateLease(leaseholder, start);
+        grave.Leases.Add(lease);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Results.Created($"/api/graves/{id}", ToResponse(lease));
+    }
+
+    private static async Task<IResult> RenewLease(int id, RegisterDb db, TimeProvider clock)
+    {
+        // Takes the write lock before reading, as in RecordLease, so a second simultaneous renewal sees the first.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var grave = await FindGrave(db, id);
+        if (grave is null)
+            return Results.NotFound(new RefusalResponse(Refusals.GraveNotFound));
+
+        // Read once, so that midnight cannot fall between the check and the renewal.
+        var today = clock.GetRomanianDate();
+        var refusal = LeaseRules.FindRenewalRefusal(grave.Leases, today);
+        if (refusal is not null)
+            return Results.Conflict(new RefusalResponse(refusal));
+
+        var lease = LeaseRules.CreateRenewal(LeaseRules.FindLatest(grave.Leases)!, today);
         grave.Leases.Add(lease);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
