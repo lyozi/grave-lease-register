@@ -1,0 +1,13 @@
+Test run for tests\GraveLeases.Api.Tests\bin\Debug\net10.0\GraveLeases.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:03.12]     GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(oldStart: "2001-12-11", renewalStart: "2026-12-12", renewalEnd: "2051-12-12") [FAIL]
+  Failed GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(oldStart: "2001-12-11", renewalStart: "2026-12-12", renewalEnd: "2051-12-12") [2 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("2026-12-12", "2051-12-12")
+Actual:   Tuple ("2026-12-11", "2051-12-11")
+  Stack Trace:
+     at GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(String oldStart, String renewalStart, String renewalEnd) in tests\GraveLeases.Api.Tests\LeaseTests.cs:line 267
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 3 s - GraveLeases.Api.Tests.dll (net10.0)

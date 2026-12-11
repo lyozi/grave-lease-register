@@ -1,0 +1,7 @@
+Test run for tests\GraveLeases.Api.Tests\bin\Debug\net10.0\GraveLeases.Api.Tests.dll (.NETCoreApp,Version=v10.0)
+  Passed GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(oldStart: "2001-12-11", renewalStart: "2026-12-12", renewalEnd: "2051-12-12") [2 s]
+  Passed GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(oldStart: "2001-12-01", renewalStart: "2026-12-11", renewalEnd: "2051-12-11") [458 ms]
+  Passed GraveLeases.Api.Tests.LeaseTests.AC5_Late_renewal_starts_on_the_day_of_renewal(oldStart: "2001-12-10", renewalStart: "2026-12-11", renewalEnd: "2051-12-11") [381 ms]
+Test Run Successful.
+Total tests: 3
+     Passed: 3

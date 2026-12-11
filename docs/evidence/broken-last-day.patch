@@ -1,0 +1,13 @@
+diff --git a/src/GraveLeases.Api/Leasing/LeaseRules.cs b/src/GraveLeases.Api/Leasing/LeaseRules.cs
+index 37401ac..aaef49e 100644
+--- a/src/GraveLeases.Api/Leasing/LeaseRules.cs
++++ b/src/GraveLeases.Api/Leasing/LeaseRules.cs
+@@ -39,7 +39,7 @@ public static class LeaseRules
+     {
+         var latest = FindLatest(leases)!;
+         var dayAfter = latest.End.AddDays(1);
+-        return CreateLease(latest.Leaseholder, dayAfter > today ? dayAfter : today);
++        return CreateLease(latest.Leaseholder, latest.End > today ? dayAfter : today);
+     }
+ 
+     /// <summary>The lease that decides the grave's status. Null if the grave has none.</summary>
