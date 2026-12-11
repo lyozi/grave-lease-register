@@ -13,6 +13,7 @@ A munka menete:
 3. **Megvalósítás** (`implement-spec`, `tdd`): minden jegyet egy alügynök külön git worktree-ben, tesztvezérelten valósított meg. Az eredményt ellenőrzés és a tesztek lefuttatása után olvasztottam be.
 4. **Felülvizsgálat** (`code-review`): két független alügynök vizsgálta a kódot, külön a kódolási szabályok és külön a specifikáció szerint.
 5. **Telepítés**: az MI az Azure CLI-vel hozta létre és ellenőrizte az ingyenes környezetet (`docs/telepites.md`).
+6. **Megjelenés** (`implement`, `code-review`): kérésemre a weboldal a Temetőkataszter megjelenését kapta. Az MI a másik projekt forrásából átvette a témát (színek, betűk, sötét mód) és az elemeket (fejléc, lábléc, bejelentkezés, szűrőgombok, felugró üzenetek, párbeszédablakok), és maga választotta ki, mit érdemes még átvenni: a keresőt és a sorok elrendezését. Az eredményt böngészőben, asztali és telefonos méretben ellenőrizte.
 
 Az MI-t így legalább három fejlesztési fázisban használtam: követelményelemzés, implementáció, tesztelés. A telepítés a negyedik.
 

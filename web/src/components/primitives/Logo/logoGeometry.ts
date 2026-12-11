@@ -1,0 +1,12 @@
+
+const SLAB = "M36 92V36A24 20 0 0 1 84 36V92Z";
+
+const PLINTH = "M25 92h70v11H25Z";
+
+const INSCRIPTION = "M49 59h22v7H49Z";
+
+export const LOGO_VIEW_BOX = "0 0 120 120";
+
+export const LOGO_STONE_PATH = [SLAB, PLINTH, INSCRIPTION].join(" ");
+
+export const LOGO_BAND_PATH = "M43 43h34v7H43Z";

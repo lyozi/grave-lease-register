@@ -42,3 +42,4 @@ Fizetés, e-mail, térkép, regisztráció, bérlet szerkesztése és törlése.
 
 ## Változások
 1.0: első változat. A később kiadott változtatási igény ide kerül.
+1.1: a weboldal a Temetőkataszter megjelenését kapta (sötét mód, kereső); a szabályok nem változtak.

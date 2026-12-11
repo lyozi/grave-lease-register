@@ -1,18 +1,38 @@
+import { Search2Icon, SmallCloseIcon } from '@chakra-ui/icons'
+import { Box, Button, Flex, IconButton, Input, InputGroup, InputLeftElement, InputRightElement, Text } from '@chakra-ui/react'
 import { useEffect, useState } from 'react'
 import { send, type ErrorCode, type ListedGrave, type Status } from './api'
-import { ErrorMessage, PageTitle, StatusLabel } from './parts'
+import { Chip, Logo, PageShell, Surface } from './components/primitives'
+import PulseBox from './components/PulseBox'
+import { StatusBadge } from './components/StatusBadge'
+import { ErrorMessage, PageTitle } from './parts'
 import { formatDate, type Texts } from './texts'
 
 export type Filter = Status | 'all'
+
+const statuses: Status[] = ['free', 'active', 'expiringSoon', 'expired']
 
 interface Props {
   t: Texts
   filter: Filter
   onFilter: (filter: Filter) => void
+  search: string
+  onSearch: (search: string) => void
   onError: (error: unknown) => ErrorCode
 }
 
-export function GraveList({ t, filter, onFilter, onError }: Props) {
+/** Lower case, without accents, so "Muller" finds "Müller" and "sirhely" finds "sírhely". */
+function simplify(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
+/** Whether every word searched for is in the grave's name or its leaseholder's. */
+function matches(grave: ListedGrave, search: string, t: Texts): boolean {
+  const text = simplify(`${t.graveName(grave)} ${grave.latestLease?.leaseholder ?? ''}`)
+  return simplify(search).split(/\s+/).every((word) => text.includes(word))
+}
+
+export function GraveList({ t, filter, onFilter, search, onSearch, onError }: Props) {
   const [graves, setGraves] = useState<ListedGrave[] | null>(null)
   const [error, setError] = useState<ErrorCode | null>(null)
 
@@ -29,64 +49,148 @@ export function GraveList({ t, filter, onFilter, onError }: Props) {
     }
   }
 
-  if (error) {
-    return (
-      <>
-        <ErrorMessage t={t} code={error} />
-        <button onClick={load}>{t.tryAgain}</button>
-      </>
-    )
-  }
-  if (!graves) return <p>{t.loading}</p>
-
-  const shown = graves.filter((grave) => filter === 'all' || grave.status === filter)
+  const found = graves?.filter((grave) => matches(grave, search, t)) ?? []
+  const shown = found.filter((grave) => filter === 'all' || grave.status === filter)
+  const count = (status: Filter) => found.filter((grave) => status === 'all' || grave.status === status).length
 
   return (
-    <>
+    <PageShell>
       <PageTitle>{t.graves}</PageTitle>
-      <label className="filter">
-        {t.filter}
-        <select value={filter} onChange={(event) => onFilter(event.target.value as Filter)}>
-          <option value="all">{t.allStatuses}</option>
-          {Object.entries(t.statuses).map(([status, text]) => (
-            <option key={status} value={status}>{text}</option>
-          ))}
-        </select>
-      </label>
+      <Text color="textMuted" mt={1} mb={6} minH="1.5em">
+        {graves && t.graveCount(graves.length)}
+      </Text>
 
-      {shown.length === 0 ? (
-        <p>{t.noMatches}</p>
+      <InputGroup>
+        <InputLeftElement pointerEvents="none">
+          <Search2Icon color="warm" />
+        </InputLeftElement>
+        <Input
+          placeholder={t.search}
+          aria-label={t.search}
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          autoComplete="off"
+          enterKeyHint="search"
+          pr={search ? 10 : undefined}
+        />
+        {search && (
+          <InputRightElement>
+            <IconButton
+              aria-label={t.clearSearch}
+              icon={<SmallCloseIcon boxSize={5} />}
+              variant="ghost"
+              size="sm"
+              color="textMuted"
+              onClick={() => onSearch('')}
+            />
+          </InputRightElement>
+        )}
+      </InputGroup>
+
+      {/* The Cemetery Registry's chips. Each says how many graves it would show. */}
+      <Flex role="group" aria-label={t.filter} mt={2.5} mb={5} gap={2} flexWrap="wrap">
+        {(['all', ...statuses] as Filter[]).map((status) => (
+          <Chip
+            key={status}
+            variant={filter === status ? 'applied' : 'default'}
+            aria-pressed={filter === status}
+            onClick={() => onFilter(status)}
+          >
+            {status === 'all' ? t.allStatuses : t.statuses[status]}
+            <Box as="span" ml={1.5} opacity={0.75} fontWeight={500}>{graves ? count(status) : ''}</Box>
+          </Chip>
+        ))}
+      </Flex>
+
+      {error ? (
+        <>
+          <ErrorMessage t={t} code={error} mb={4} />
+          <Button variant="primary" onClick={load}>{t.tryAgain}</Button>
+        </>
+      ) : !graves ? (
+        <Surface aria-busy="true" aria-label={t.loading} p={1}>
+          {Array.from({ length: 6 }, (_, index) => <RowSkeleton key={index} />)}
+        </Surface>
+      ) : shown.length === 0 ? (
+        <Surface p={6}>
+          <Text color="textMuted">{t.noMatches}</Text>
+        </Surface>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{t.section}</th>
-              <th>{t.row}</th>
-              <th>{t.place}</th>
-              <th>{t.status}</th>
-              <th>{t.leaseholder}</th>
-              <th>{t.end}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* On a phone there are no column headings, so each cell shows its data-label. */}
-            {shown.map((grave) => (
-              <tr key={grave.id}>
-                <td data-label={t.section}>{grave.section}</td>
-                <td data-label={t.row}>{grave.row}</td>
-                <td data-label={t.place}>{grave.place}</td>
-                <td data-label={t.status}><StatusLabel t={t} status={grave.status} /></td>
-                <td data-label={t.leaseholder}>{grave.latestLease?.leaseholder ?? '–'}</td>
-                <td data-label={t.end}>{grave.latestLease ? formatDate(grave.latestLease.end, t.locale) : '–'}</td>
-                <td>
-                  <a href={`#grave-${grave.id}`} aria-label={`${t.open}: ${t.graveName(grave)}`}>{t.open}</a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Surface as="ul" listStyleType="none" p={1}>
+          {shown.map((grave) => (
+            <Box as="li" key={grave.id} _notLast={{ borderBottomWidth: '1px', borderColor: 'borderSubtle' }}>
+              <GraveRow t={t} grave={grave} />
+            </Box>
+          ))}
+        </Surface>
       )}
-    </>
+    </PageShell>
+  )
+}
+
+/** One grave in the list, drawn like a result row in the Cemetery Registry. */
+function GraveRow({ t, grave }: { t: Texts; grave: ListedGrave }) {
+  const lease = grave.latestLease
+  const litRule = { opacity: 1, transform: 'scaleY(1)' }
+
+  return (
+    <Flex
+      as="a"
+      href={`#grave-${grave.id}`}
+      align="center"
+      gap={3}
+      pl={3}
+      pr={3}
+      py={3}
+      borderRadius="md"
+      position="relative"
+      transition="background-color 140ms ease"
+      _before={{
+        content: '""',
+        position: 'absolute',
+        left: '2px',
+        top: '8px',
+        bottom: '8px',
+        width: '2px',
+        borderRadius: 'full',
+        bg: 'accent',
+        opacity: 0,
+        transform: 'scaleY(0.35)',
+        transition: 'transform 140ms ease, opacity 140ms ease',
+      }}
+      _hover={{ bg: 'surfaceAlt', '&::before': litRule }}
+      _focusVisible={{ outline: 'none', boxShadow: 'outline', '&::before': litRule }}
+    >
+      <Flex boxSize="48px" flexShrink={0} align="center" justify="center" bg="surfaceMuted" color="textSubtle" borderRadius="base" aria-hidden="true">
+        <Logo boxSize="34px" />
+      </Flex>
+
+      <Box flex="1" minW={0}>
+        <Text textStyle="serifName" fontSize="lg" color="text">{t.graveName(grave)}</Text>
+        <Text fontSize="sm" color={lease ? 'textMuted' : 'textSubtle'} noOfLines={1}>
+          {lease ? lease.leaseholder : t.noLease}
+        </Text>
+        {lease && (
+          <Text fontSize="xs" color="textSubtle">{t.until(formatDate(lease.end, t.locale))}</Text>
+        )}
+        {/* On a phone the status goes under the text, so the name keeps its width. */}
+        <StatusBadge t={t} status={grave.status} display={{ base: 'inline-flex', sm: 'none' }} mt={2} />
+      </Box>
+
+      <StatusBadge t={t} status={grave.status} display={{ base: 'none', sm: 'inline-flex' }} />
+    </Flex>
+  )
+}
+
+function RowSkeleton() {
+  return (
+    <Flex align="center" gap={3} px={3} py={3} aria-hidden="true">
+      <PulseBox boxSize="48px" flexShrink={0} borderRadius="base" />
+      <Box flex="1">
+        <PulseBox h="14px" w="45%" borderRadius="sm" />
+        <PulseBox h="12px" w="30%" borderRadius="sm" mt={2} />
+      </Box>
+      <PulseBox h="26px" w="80px" borderRadius="full" />
+    </Flex>
   )
 }

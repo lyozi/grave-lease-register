@@ -22,10 +22,9 @@ export const ro: Texts = {
   leaseholder: 'Concesionar',
   start: 'Data începerii',
   end: 'Data expirării',
-  open: 'Deschide',
   filter: 'Filtrare după stare',
   allStatuses: 'Toate stările',
-  noMatches: 'Niciun mormânt nu are această stare.',
+  noMatches: 'Niciun mormânt nu corespunde căutării și filtrului.',
   graveName: (grave) => `Parcela ${grave.section}, rândul ${grave.row}, locul ${grave.place}`,
 
   backToList: 'Înapoi la morminte',
@@ -41,6 +40,28 @@ export const ro: Texts = {
   recordHint: 'Data expirării se calculează automat.',
   save: 'Înregistrează concesiunea',
   leaseSaved: 'Concesiunea a fost înregistrată',
+
+  tagline: 'Cine concesionează fiecare mormânt și până când.',
+  menu: 'Meniu',
+  toDarkMode: 'Treceți la modul întunecat',
+  toLightMode: 'Treceți la modul luminos',
+  showPassword: 'Afișați parola',
+  hidePassword: 'Ascundeți parola',
+  search: 'Căutați după concesionar sau mormânt',
+  clearSearch: 'Ștergeți căutarea',
+  // 1 mormânt, 2–19 morminte, 20 de morminte (and 101–119 without "de" again).
+  graveCount: (count) =>
+    count === 1
+      ? '1 mormânt în registru'
+      : `${count} ${count % 100 === 0 || count % 100 >= 20 ? 'de ' : ''}morminte în registru`,
+  until: (date) => `Până la ${date}`,
+  noLease: 'Încă nu există concesiune',
+  latest: 'Cea mai recentă',
+  justSaved: 'Nouă',
+  grave: 'Mormânt',
+  cancel: 'Anulare',
+  newLease: 'Concesiune nouă',
+  renewQuestion: (leaseholder) => `Prelungiți concesiunea deținută de ${leaseholder}?`,
 
   statuses: {
     free: 'Liber',

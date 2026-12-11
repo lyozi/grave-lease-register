@@ -22,10 +22,9 @@ export const sk: Texts = {
   leaseholder: 'Nájomca',
   start: 'Začiatok',
   end: 'Koniec',
-  open: 'Otvoriť',
   filter: 'Filtrovať podľa stavu',
   allStatuses: 'Všetky stavy',
-  noMatches: 'Žiadne hrobové miesto nemá tento stav.',
+  noMatches: 'Hľadaniu a filtru nezodpovedá žiadne hrobové miesto.',
   graveName: (grave) => `Sektor ${grave.section}, rad ${grave.row}, miesto ${grave.place}`,
 
   backToList: 'Späť na hrobové miesta',
@@ -41,6 +40,30 @@ export const sk: Texts = {
   recordHint: 'Koniec nájmu sa vypočíta automaticky.',
   save: 'Zapísať nájom',
   leaseSaved: 'Nájom bol zapísaný',
+
+  tagline: 'Kto má prenajaté ktoré hrobové miesto a dokedy.',
+  menu: 'Ponuka',
+  toDarkMode: 'Prepnúť na tmavý režim',
+  toLightMode: 'Prepnúť na svetlý režim',
+  showPassword: 'Zobraziť heslo',
+  hidePassword: 'Skryť heslo',
+  search: 'Hľadať podľa nájomcu alebo hrobového miesta',
+  clearSearch: 'Vymazať hľadanie',
+  // 1 hrobové miesto, 2–4 hrobové miesta, 5 a viac hrobových miest.
+  graveCount: (count) =>
+    count === 1
+      ? '1 hrobové miesto v evidencii'
+      : count >= 2 && count <= 4
+        ? `${count} hrobové miesta v evidencii`
+        : `${count} hrobových miest v evidencii`,
+  until: (date) => `Do ${date}`,
+  noLease: 'Zatiaľ bez nájmu',
+  latest: 'Najnovší',
+  justSaved: 'Nový',
+  grave: 'Hrobové miesto',
+  cancel: 'Zrušiť',
+  newLease: 'Nový nájom',
+  renewQuestion: (leaseholder) => `Predĺžiť nájom, ktorý má ${leaseholder}?`,
 
   statuses: {
     free: 'Voľné',

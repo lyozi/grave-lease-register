@@ -51,10 +51,11 @@ Indítás: `README.md`. Bejelentkezés kezelőként, ha a lépés mást nem mond
 
 | # | Lépések | Elvárt eredmény |
 |---|---|---|
-| K1 | Nyissa meg a listát, és válassza a „Hamarosan lejár” szűrőt. | Csak ilyen állapotú sírhelyek látszanak; az állapot szövegként is ki van írva, nem csak színnel. |
-| K2 | Nyisson meg egy szabad sírhelyet, és rögzítsen bérletet 2026.12.01-jével. Állítsa le, majd indítsa újra az alkalmazást, és frissítse az oldalt. | Zöld üzenet: 2026.12.01. – 2051.12.01.; a bérlet újraindítás után is a listában van. |
-| K3 | Nyisson meg egy „Hamarosan lejár”, majd egy „Lejárt” állapotú sírhelyet, és kattintson a Meghosszabbítás gombra. | Az első új bérlete a régi lejárata utáni napon, a másodiké ma kezdődik; a gomb ezután eltűnik. |
-| K4 | A rögzítő űrlapon: (a) üres név, (b) holnapi dátum, (c) egy meglévővel átfedő dátum. | Mindhárom esetben piros, érthető hibaüzenet; a beírt adat megmarad; nem jön létre bérlet. |
-| K5 | Jelentkezzen be megtekintőként, és nyisson meg egy lejárt sírhelyet. Ezután jelentkezzen ki. | Nincs rögzítő űrlap és Meghosszabbítás gomb. Kijelentkezés után csak a bejelentkezés látszik. |
+| K1 | Nyissa meg a listát, és kattintson a kereső alatti „Hamarosan lejár” gombra. | Csak ilyen állapotú sírhelyek látszanak, a gombon a számuk áll; az állapot szövegként is ki van írva, nem csak színnel. |
+| K2 | Nyisson meg egy szabad sírhelyet, és az „Új bérlet” gombbal rögzítsen bérletet 2026.12.01-jével. Állítsa le, majd indítsa újra az alkalmazást, és frissítse az oldalt. | Zöld felugró üzenet: 2026. december 1. – 2051. december 1.; a bérlet „Új” jelzéssel a bérletek élén áll, és újraindítás után is megvan. |
+| K3 | Nyisson meg egy „Hamarosan lejár”, majd egy „Lejárt” állapotú sírhelyet, kattintson a Meghosszabbítás gombra, és erősítse meg. | Az első új bérlete a régi lejárata utáni napon, a másodiké ma kezdődik; a gomb ezután eltűnik. |
+| K4 | Az „Új bérlet” ablakban: (a) üres név, (b) holnapi dátum, (c) egy meglévővel átfedő dátum. | Mindhárom esetben piros, érthető hibaüzenet; a beírt adat megmarad; nem jön létre bérlet. |
+| K5 | Jelentkezzen be megtekintőként, és nyisson meg egy lejárt sírhelyet. Ezután jelentkezzen ki. | Nincs „Új bérlet” és Meghosszabbítás gomb. Kijelentkezés után csak a bejelentkezés látszik. |
 | K6 | Váltsa végig az öt nyelvet, és ismételje meg a K4 (a) lépést mindegyiken. Töltse újra az oldalt. | Minden szöveg és hibaüzenet a választott nyelven jelenik meg; újratöltés után a nyelv megmarad. |
-| K7 | Szűkítse az ablakot telefon méretűre (kb. 375 px), és nézze meg a listát. | A táblázat soronként, címkékkel olvasható; vízszintes görgetés nem kell. |
+| K7 | Szűkítse az ablakot telefon méretűre (kb. 375 px), nézze meg a listát, és nyissa meg a menüt (☰). | A sírhelyek egymás alatti sorokban, az állapot a szöveg alatt; vízszintes görgetés nem kell. A menüben van a kijelentkezés, a sötét mód és a nyelv. |
+| K8 | Írja a keresőbe: „proba”. Ezután váltson sötét módra a hold ikonnal, és töltse újra az oldalt. | Csak Próba Péter és Probă Elena sírhelye látszik: ékezet nélkül is megtalálja őket. Sötét módban minden olvasható, és újratöltés után is sötét marad. |

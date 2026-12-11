@@ -93,10 +93,14 @@ A small web app that lists a cemetery's graves and the state of each lease. A ma
 33. As a manager, I want leases to survive a restart, so that no record is lost.
 34. As an evaluator, I want invented sample data for every status, so that I can try each rule at once.
 35. As an evaluator, I want one command to run the tests, so that I can check the results myself.
+36. As a user, I want the app to look and work like the Cemetery Registry, so that the two feel like one system.
+37. As a viewer, I want to search the graves by leaseholder or grave number, without typing accents, so that I find one quickly.
+38. As a user, I want a light and a dark mode that is remembered, so that I can read the app comfortably.
 
 ## Implementation Decisions
 
-- **Separate project.** It shares no code, data or connection with the Cemetery Registry. Only the way graves are identified matches.
+- **Separate project.** It shares no data, connection or backend code with the Cemetery Registry, and the way graves are identified matches.
+- **The Cemetery Registry's look.** The website copies the Cemetery Registry's Chakra UI theme (colours, fonts, light and dark mode) and its pieces: the dark header with the logo, flag menu and phone drawer, the footer, the login card, filter chips, result rows, toasts and dialogs. Recording and renewing open a dialog. Searching and the colour mode are display only: the website still never calculates a status or a date.
 - **Architecture.** An ASP.NET Core (.NET 10) API with a SQLite file, and a React + TypeScript frontend. In the finished build the API also serves the frontend, so there is one address and one process.
 - **Lease rules module.** One module owns every rule above. It takes today's date and a grave's leases, and returns a status, a new lease or a named refusal. It knows nothing of HTTP or the database.
 - **Clock.** The current time is supplied to the app rather than read directly, so a test can set the date.

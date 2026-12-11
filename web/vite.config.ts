@@ -11,5 +11,7 @@ export default defineConfig({
     // The API serves what is here.
     outDir: '../src/GraveLeases.Api/wwwroot',
     emptyOutDir: true,
+    // Chakra UI and framer-motion are most of it, as in the Cemetery Registry. One file is fine for one page.
+    chunkSizeWarningLimit: 800,
   },
 })

@@ -12,7 +12,8 @@ Records who leases each grave and until when. Homework for a university course o
 | `src/GraveLeases.Api/` | ASP.NET Core API (.NET 10), EF Core, SQLite |
 | `src/GraveLeases.Api/Leasing/` | Every lease rule. No HTTP, no database |
 | `tests/GraveLeases.Api.Tests/` | xUnit tests that call the API over HTTP |
-| `web/` | React + TypeScript + Vite |
+| `web/` | React + TypeScript + Vite + Chakra UI |
+| `web/src/theme/`, `web/src/components/primitives/` | Copied from the Cemetery Registry's frontend, so both apps look alike |
 
 ## Commands
 
@@ -35,6 +36,7 @@ Records who leases each grave and until when. Homework for a university course o
 - The API returns refusal codes, not sentences. A new code needs a text in all five languages.
 - A schema change is a new migration. Never edit an existing one or delete a database to make it fit: stored leases must survive.
 - Test through the HTTP API, with a fixed date and a temporary SQLite file. Name the criterion: `AC6_...`.
+- The website looks like the Cemetery Registry. Use its theme tokens (`surface`, `accent`, `warm`, `danger`…) and primitives, not raw colours, so light and dark mode both work.
 - Code and comments are in English. All names and graves are invented, because the repository is public.
 
 ## Agent skills
