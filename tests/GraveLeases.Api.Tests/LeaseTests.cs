@@ -228,6 +228,139 @@ public class LeaseTests : ApiTest
         Assert.Equal(HttpStatusCode.Unauthorized, (await RecordLease(client, 1, "2026-12-01")).StatusCode);
     }
 
+    [Fact]
+    public async Task AC4_Renewal_in_time_starts_the_day_after_the_latest_lease_ends()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2002-01-10", "Minta Anna"); // ends on 10 January 2027
+        await RecordLease(client, graveId, "1970-01-10", "Teszt Elek"); // recorded last, but not the latest
+
+        var response = await RenewLease(client, graveId);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var lease = await response.Content.ReadFromJsonAsync<LeaseJson>();
+        Assert.Equal(new LeaseJson(lease!.Id, "Minta Anna", "2027-01-11", "2052-01-11"), lease);
+        var grave = await GetGrave(client, graveId);
+        Assert.Equal(3, grave.Leases.Count);
+        Assert.Equal(lease, grave.Leases[0]);
+    }
+
+    // Today is 11 December 2026.
+    [Theory]
+    [InlineData("2001-12-11", "2026-12-12", "2051-12-12")] // ends today, so the renewal is still in time
+    [InlineData("2001-12-10", "2026-12-11", "2051-12-11")] // ended yesterday
+    [InlineData("2001-12-01", "2026-12-11", "2051-12-11")] // ended on 1 December 2026
+    public async Task AC5_Late_renewal_starts_on_the_day_of_renewal(
+        string oldStart, string renewalStart, string renewalEnd)
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, oldStart);
+
+        var response = await RenewLease(client, graveId);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var lease = await response.Content.ReadFromJsonAsync<LeaseJson>();
+        Assert.Equal((renewalStart, renewalEnd), (lease!.Start, lease.End));
+    }
+
+    [Fact]
+    public async Task AC5_Late_renewal_starts_on_the_day_in_Romania()
+    {
+        Clock.Today = new DateOnly(2026, 12, 10);
+        Clock.Time = new TimeOnly(22, 30); // already 00:30 on 11 December in Romania
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2001-12-01");
+
+        var lease = await (await RenewLease(client, graveId)).Content.ReadFromJsonAsync<LeaseJson>();
+
+        Assert.Equal("2026-12-11", lease!.Start);
+    }
+
+    [Fact]
+    public async Task AC6_Renewal_of_an_active_lease_is_refused()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2002-03-12"); // ends in 91 days
+
+        await AssertRefused(await RenewLease(client, graveId), HttpStatusCode.Conflict, "leaseStillActive");
+        Assert.Single((await GetGrave(client, graveId)).Leases);
+    }
+
+    [Fact]
+    public async Task AC6_Second_renewal_is_refused_because_the_first_made_the_lease_active()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2002-03-11"); // ends in 90 days
+        Assert.Equal(HttpStatusCode.Created, (await RenewLease(client, graveId)).StatusCode);
+
+        await AssertRefused(await RenewLease(client, graveId), HttpStatusCode.Conflict, "leaseStillActive");
+        Assert.Equal(2, (await GetGrave(client, graveId)).Leases.Count);
+    }
+
+    [Fact]
+    public async Task Renewal_on_a_free_grave_is_refused()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+
+        await AssertRefused(await RenewLease(client, graveId), HttpStatusCode.Conflict, "noLeaseToRenew");
+        Assert.Empty((await GetGrave(client, graveId)).Leases);
+    }
+
+    [Fact]
+    public async Task Renewal_on_an_unknown_grave_is_refused()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+
+        await AssertRefused(await RenewLease(client, 9999), HttpStatusCode.NotFound, "graveNotFound");
+    }
+
+    [Fact]
+    public async Task AC8_Renewal_needs_the_manager_role()
+    {
+        var app = StartApp();
+        var manager = app.CreateClient();
+        await LogIn(manager, "manager");
+        var graveId = await FindFreeGrave(manager);
+        await RecordLease(manager, graveId, "2002-01-10");
+        var viewer = app.CreateClient();
+        await LogIn(viewer, "viewer");
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await RenewLease(viewer, graveId)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RenewLease(app.CreateClient(), graveId)).StatusCode);
+        Assert.Single((await GetGrave(manager, graveId)).Leases);
+    }
+
+    [Fact]
+    public async Task AC6_Simultaneous_renewals_save_one_lease()
+    {
+        var client = StartApp().CreateClient();
+        await LogIn(client, "manager");
+        var graveId = await FindFreeGrave(client);
+        await RecordLease(client, graveId, "2002-01-10");
+
+        // Task.Run starts each request on its own thread, so they really run at the same time.
+        var requests = Enumerable.Range(0, 10).Select(_ => Task.Run(() => RenewLease(client, graveId)));
+        var responses = await Task.WhenAll(requests);
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
+        foreach (var refused in responses.Where(response => response.StatusCode != HttpStatusCode.Created))
+            await AssertRefused(refused, HttpStatusCode.Conflict, "leaseStillActive");
+        Assert.Equal(2, (await GetGrave(client, graveId)).Leases.Count);
+    }
+
     private static async Task AssertRefused(HttpResponseMessage response, HttpStatusCode status, string code)
     {
         Assert.Equal(status, response.StatusCode);
@@ -237,6 +370,9 @@ public class LeaseTests : ApiTest
     private static Task<HttpResponseMessage> RecordLease(
         HttpClient client, int graveId, string? start, string? leaseholder = "Minta Anna") =>
         client.PostAsJsonAsync($"/api/graves/{graveId}/leases", new { leaseholder, start });
+
+    private static Task<HttpResponseMessage> RenewLease(HttpClient client, int graveId) =>
+        client.PostAsync($"/api/graves/{graveId}/renewal", null);
 
     private static async Task<GraveDetailsJson> GetGrave(HttpClient client, int graveId) =>
         (await client.GetFromJsonAsync<GraveDetailsJson>($"/api/graves/{graveId}"))!;

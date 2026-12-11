@@ -8,4 +8,6 @@ public static class Refusals
     public const string StartInvalid = "startInvalid";
     public const string StartInFuture = "startInFuture";
     public const string LeaseOverlaps = "leaseOverlaps";
+    public const string NoLeaseToRenew = "noLeaseToRenew";
+    public const string LeaseStillActive = "leaseStillActive";
 }
