@@ -28,12 +28,6 @@ export const duration = {
   reducedPulse: 1600,
 } as const;
 
-// The count-up's curve, `1 − (1 − t)³`, for JS-driven motion that has no bezier.
-export const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
-
-export const stagger ={ arrivePerCard: 30, arriveCap: 210, revealPerColumn: 60 } as const;
-export const reveal = { threshold: 0.15 } as const;
-
 export const cubicBezier = (curve: Bezier): string => `cubic-bezier(${curve.join(", ")})`;
 
 // framer-motion takes seconds.
@@ -51,27 +45,6 @@ export const css = {
 // Deep-merged by extendTheme, so Chakra's own easings and duration scale stay.
 export const transition = {
   easing: { reveal: css.easing.reveal },
-};
-
-// Filter sheet, popover and the map's search drawer: open 200 ms decelerating,
-// close 100 ms accelerating. Passed as `motionProps`, which Chakra spreads over its
-// own variants. Under MotionConfig reducedMotion="user" framer drops the transform
-// and keeps the fade.
-const sheetEnter = { duration: seconds(duration.sheetIn), ease: easing.decelerate };
-const sheetExit = { duration: seconds(duration.sheetOut), ease: easing.accelerate };
-
-export const drawerMotionProps = {
-  variants: {
-    enter: { y: "0%", opacity: 1, transition: sheetEnter },
-    exit: { y: "100%", opacity: 0, transition: sheetExit },
-  },
-};
-
-export const popoverMotionProps = {
-  variants: {
-    enter: { scale: 1, opacity: 1, transition: sheetEnter },
-    exit: { scale: 0.96, opacity: 0, transition: sheetExit },
-  },
 };
 
 // Buttons and form fields. Not "common": that includes box-shadow, which would

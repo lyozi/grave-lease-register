@@ -1,8 +1,8 @@
 import { defineStyle, defineStyleConfig } from "@chakra-ui/react";
 import { controlTransition } from "../foundations/motion";
 
-// A search chip: a pill-shaped button that opens a filter sheet (spec §6.1).
-// Consumed through `useStyleConfig("Chip")` by `Shared/primitives/Chip`.
+// A filter chip: a pill-shaped button. Copied from the Cemetery Registry.
+// Consumed through `useStyleConfig("Chip")` by `components/primitives/Chip`.
 
 const baseStyle = defineStyle({
   display: "inline-flex",
