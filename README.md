@@ -4,13 +4,19 @@ Records who leases each grave in a cemetery and until when. University homework;
 
 ## Run
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22.
 
 ```
+npm ci --prefix web
+npm run build --prefix web
 dotnet run --project src/GraveLeases.Api
 ```
 
-The API starts on http://localhost:5080. On the first start it creates its database, `src/GraveLeases.Api/grave-leases.db`, with invented graves, leases and two users.
+Then open http://localhost:5080. The first command downloads the website's packages and the second builds the website, so later only the third is needed.
+
+On the first start the app creates its database, `src/GraveLeases.Api/grave-leases.db`, with invented graves, leases and two users.
+
+To work on the website, run `npm run dev --prefix web` beside the API and open http://localhost:5173. It shows each change at once.
 
 ## Sample users
 

@@ -1,6 +1,7 @@
 using GraveLeases.Api;
 using GraveLeases.Api.Data;
 using GraveLeases.Api.Endpoints;
+using GraveLeases.Api.Leasing;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,6 +29,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 });
 builder.Services.AddAuthorization();
 
+// In development ASP.NET throws when a request cannot be read. Answer with a plain 400 everywhere instead.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -38,6 +42,18 @@ using (var scope = app.Services.CreateScope())
     SampleData.AddIfEmpty(db, clock.GetRomanianDate());
 }
 
+// Our endpoints always send a body with a 400, so one without came from ASP.NET: the request could not be read.
+app.UseStatusCodePages(async context =>
+{
+    var response = context.HttpContext.Response;
+    if (response.StatusCode == StatusCodes.Status400BadRequest)
+        await response.WriteAsJsonAsync(new RefusalResponse(Refusals.RequestInvalid));
+});
+
+// The built website, from wwwroot. Its files hold no data, so they need no login.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -45,5 +61,7 @@ app.UseAuthorization();
 var api = app.MapGroup("/api").RequireAuthorization();
 api.MapLogin();
 api.MapGraves();
+// Without this, an unknown address would answer 404 to someone not logged in.
+api.MapFallback("{*path}", () => Results.NotFound());
 
 app.Run();

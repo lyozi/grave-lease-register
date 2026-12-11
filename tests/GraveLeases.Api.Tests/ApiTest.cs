@@ -14,8 +14,10 @@ public abstract class ApiTest : IDisposable
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("grave-leases-");
     private readonly List<WebApplicationFactory<Program>> _apps = [];
 
+    protected string TempDirectory => _directory.FullName;
+
     // Pooling keeps the file open after use, which would stop Dispose from deleting it.
-    protected string Connection => $"Data Source={Path.Combine(_directory.FullName, "test.db")};Pooling=False";
+    protected string Connection => $"Data Source={Path.Combine(TempDirectory, "test.db")};Pooling=False";
 
     protected TestClock Clock { get; } = new(new DateOnly(2026, 12, 11));
 

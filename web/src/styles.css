@@ -1,0 +1,227 @@
+/* light-dark(light colour, dark colour) follows the setting of the reader's computer. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f6f6f3, #171b19);
+  --surface: light-dark(#ffffff, #202623);
+  --text: light-dark(#1f2623, #e7ebe8);
+  --muted: light-dark(#545e58, #a9b4ae);
+  --line: light-dark(#d5d9d4, #3a433f);
+  --control-line: light-dark(#78837d, #87928c);
+  --accent: light-dark(#2b5a4c, #8fccb7);
+  --on-accent: light-dark(#ffffff, #10211b);
+  --green: light-dark(#1f6140, #8fd6ae);
+  --amber: light-dark(#7a4a00, #f0c274);
+  --red: light-dark(#9a2820, #f5aaa2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+header strong {
+  flex-grow: 1;
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Controls */
+
+label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+input,
+select,
+button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Focused only so that a screen reader reads it out. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+[aria-invalid='true'] {
+  border: 2px solid var(--red);
+}
+
+.filter {
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+form {
+  max-width: 28rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+form > :first-child {
+  margin-top: 0;
+}
+
+form label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Messages and statuses: the colour only repeats what the text says. */
+
+.message {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid;
+  background: var(--surface);
+}
+
+.error {
+  color: var(--red);
+}
+
+.success {
+  color: var(--green);
+}
+
+.status {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.status.active {
+  color: var(--green);
+}
+
+.status.expiringSoon {
+  color: var(--amber);
+}
+
+.status.expired {
+  color: var(--red);
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--muted);
+  overflow-wrap: normal;
+}
+
+/* On a phone, each table row becomes a card: one line for each cell. */
+@media (max-width: 45rem) {
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr {
+    display: block;
+    background: none;
+  }
+
+  tr {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  td {
+    display: flex;
+    gap: 1rem;
+    padding: 0.2rem 0.75rem;
+    border: none;
+  }
+
+  td::before {
+    content: attr(data-label);
+    flex: 0 0 8rem;
+    color: var(--muted);
+  }
+
+  td > a {
+    padding: 0.5rem 0;
+  }
+}
