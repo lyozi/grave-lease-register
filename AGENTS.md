@@ -22,6 +22,8 @@ Records who leases each grave and until when. Homework for a university course o
 | `dotnet run --project src/GraveLeases.Api` | API on http://localhost:5080 |
 | `npm run dev --prefix web` | Website on http://localhost:5173, forwards `/api` to the API |
 | `npm run build --prefix web` | Type-checks, builds into the API's `wwwroot` |
+| `scriptsdeploy.ps1` | Tests, builds and deploys to Azure (docs/telepites.md) |
+| `scriptspackage.ps1` | Makes the Moodle ZIP and documents in `submission/` |
 
 ## Rules for changes
 
