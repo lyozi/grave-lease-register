@@ -22,6 +22,7 @@ A tesztek a `tests/GraveLeases.Api.Tests` mappában vannak. A nevük elején ál
 | 6 | Aktív bérlet, átfedés | Az összes `AC6_` teszt, köztük a 10 egyidejű kérés | K4 |
 | 7 | Üres név, jövőbeli dátum | `AC7_Invalid_input_is_refused_and_saves_nothing` | K4 |
 | 8 | Megtekintő, bejelentkezés nélkül | Az összes `AC8_` teszt | K5 |
+| 9 | Vendég és regisztráció saját példatemetővel; más fiók sírhelye nem látható | Az összes `AC9_` teszt | K9, K10 |
 
 ## A kötelező esetek
 
@@ -31,8 +32,10 @@ A tesztek a `tests/GraveLeases.Api.Tests` mappában vannak. A nevük elején ál
 | 1. határeset | 3. feltétel: 91 nap múlva lejáró bérlet aktív, a 90 nap múlva lejáró már „hamarosan lejár” |
 | 2. határeset | 4. feltétel: a lejárat napján hosszabbított bérlet még időben van, az új a következő napon kezdődik |
 | Hibás bemenet | 7. feltétel: üres név, jövőbeli vagy lehetetlen dátum (2026-02-30) → 400, nem ment |
-| Jogosulatlan művelet | 8. feltétel: a megtekintő rögzítése és hosszabbítása → 403, nem változik semmi |
-| Regresszió | A teljes `dotnet test` minden változtatás után lefut. Ide tartozik a `Restarting_keeps_the_same_graves_and_users` és a `Database_from_before_leases_keeps_its_graves_and_gets_no_sample_leases`: egy korábbi változattal létrehozott adatbázis adatai megmaradnak |
+| Jogosulatlan művelet | 8. feltétel: a megtekintő rögzítése és hosszabbítása → 403, nem változik semmi. 9. feltétel: más fiók sírhelyének lekérése, rögzítése és hosszabbítása → 404, nem változik semmi |
+| Regresszió | A teljes `dotnet test` minden változtatás után lefut. Ide tartozik a `Restarting_keeps_the_same_graves_and_users` és a `Database_from_before_leases_keeps_its_graves_and_gets_no_sample_leases`: egy korábbi változattal létrehozott adatbázis adatai a temetőket bevezető migráció után is megmaradnak |
+
+A regisztráció hibás bemeneteit (rövid vagy ékezetes név, foglalt név kis- és nagybetűtől függetlenül, rövid jelszó) az `A_registration_that_breaks_a_rule_is_refused` teszt nézi; a vendégek egynapos belépését és törlését az `A_guest_login_runs_out_after_a_day_and_its_graves_are_removed_later`, a címenkénti korlátot a `Too_many_new_accounts_from_one_address_are_refused_for_a_while`.
 
 ## Hibás és javított változat
 
@@ -47,7 +50,7 @@ Fejlesztés közben valódi hiányosságot is találtunk: a felülvizsgálat kim
 
 ## Kézi ellenőrzések
 
-Indítás: `README.md`. Bejelentkezés kezelőként, ha a lépés mást nem mond.
+Indítás: `README.md`. Belépés a „Kipróbálom kezelőként” gombbal, ha a lépés mást nem mond.
 
 | # | Lépések | Elvárt eredmény |
 |---|---|---|
@@ -55,7 +58,9 @@ Indítás: `README.md`. Bejelentkezés kezelőként, ha a lépés mást nem mond
 | K2 | Nyisson meg egy szabad sírhelyet, és az „Új bérlet” gombbal rögzítsen bérletet 2026.12.01-jével. Állítsa le, majd indítsa újra az alkalmazást, és frissítse az oldalt. | Zöld felugró üzenet: 2026. december 1. – 2051. december 1.; a bérlet „Új” jelzéssel a bérletek élén áll, és újraindítás után is megvan. |
 | K3 | Nyisson meg egy „Hamarosan lejár”, majd egy „Lejárt” állapotú sírhelyet, kattintson a Meghosszabbítás gombra, és erősítse meg. | Az első új bérlete a régi lejárata utáni napon, a másodiké ma kezdődik; a gomb ezután eltűnik. |
 | K4 | Az „Új bérlet” ablakban: (a) üres név, (b) holnapi dátum, (c) egy meglévővel átfedő dátum. | Mindhárom esetben piros, érthető hibaüzenet; a beírt adat megmarad; nem jön létre bérlet. |
-| K5 | Jelentkezzen be megtekintőként, és nyisson meg egy lejárt sírhelyet. Ezután jelentkezzen ki. | Nincs „Új bérlet” és Meghosszabbítás gomb. Kijelentkezés után csak a bejelentkezés látszik. |
+| K5 | Lépjen be a „Kipróbálom megtekintőként” gombbal, és nyisson meg egy lejárt sírhelyet. Ezután jelentkezzen ki. | Nincs „Új bérlet” és Meghosszabbítás gomb. Kijelentkezés után csak a bejelentkezés látszik. |
 | K6 | Váltsa végig az öt nyelvet, és ismételje meg a K4 (a) lépést mindegyiken. Töltse újra az oldalt. | Minden szöveg és hibaüzenet a választott nyelven jelenik meg; újratöltés után a nyelv megmarad. |
 | K7 | Szűkítse az ablakot telefon méretűre (kb. 375 px), nézze meg a listát, és nyissa meg a menüt (☰). | A sírhelyek egymás alatti sorokban, az állapot a szöveg alatt; vízszintes görgetés nem kell. A menüben van a kijelentkezés, a sötét mód és a nyelv. |
 | K8 | Írja a keresőbe: „proba”. Ezután váltson sötét módra a hold ikonnal, és töltse újra az oldalt. | Csak Próba Péter és Probă Elena sírhelye látszik: ékezet nélkül is megtalálja őket. Sötét módban minden olvasható, és újratöltés után is sötét marad. |
+| K9 | Lépjen be a „Kipróbálom kezelőként” gombbal, és rögzítsen bérletet egy szabad sírhelyre. Egy másik böngészőben (vagy privát ablakban) lépjen be ugyanígy. | Mindkét helyen 12 sírhely látszik, a fejlécben „Vendég · kezelő”. A második vendégnél a sírhely még szabad: az első vendég bérlete nem látszik. |
+| K10 | A bejelentkezésnél kattintson a „Regisztráció” gombra. Próbálja: (a) „manager” név, (b) 7 karakteres jelszó, (c) két eltérő jelszó, végül (d) helyes adatok. Jelentkezzen ki, majd be az új névvel. | (a)–(c): a hiba a hibás mező alatt, a beírt adat megmarad. (d): belép kezelőként, 12 sírhellyel; újbóli bejelentkezés után ugyanazok az adatok látszanak. |

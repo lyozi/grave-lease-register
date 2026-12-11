@@ -1,18 +1,20 @@
-# Domain Docs
+# Szakterületi dokumentáció
 
-How the engineering skills should consume this repo's domain documentation when exploring the codebase.
+Hogyan használják a fejlesztői skillek a repository szakterületi dokumentációját, amikor a kódot vizsgálják.
 
-## Before exploring, read these
+## Vizsgálat előtt olvasd el
 
-- **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- a repository gyökerében lévő **`GLOSSARY.md`** fájlt, vagy
+- a gyökérben lévő **`GLOSSARY-MAP.md`** fájlt, ha van: ez kontextusonként egy-egy `GLOSSARY.md`-re mutat. Olvasd el mindegyiket, amelyik a témához tartozik.
+- a **`docs/adr/`** mappát: olvasd el azokat a döntési feljegyzéseket (ADR), amelyek érintik a területet, amelyen dolgozni fogsz. Több kontextusú repositoryban nézd meg a `src/<kontextus>/docs/adr/` mappát is a kontextushoz tartozó döntésekért.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+Ha ezek közül valamelyik fájl nem létezik, **csendben haladj tovább**. Ne jelezd a hiányukat, és ne javasold előre a létrehozásukat. A `/domain-modeling` skill (a `/grill-with-docs` és az `/improve-codebase-architecture` hívja) akkor hozza létre őket, amikor egy fogalom vagy döntés ténylegesen eldől.
 
-## File structure
+Ebben a projektben a fogalomtár a `docs/spec.md` „Fogalmak” része.
 
-Single-context repo (most repos):
+## Fájlszerkezet
+
+Egy kontextusú repository (a legtöbb ilyen):
 
 ```
 /
@@ -23,29 +25,29 @@ Single-context repo (most repos):
 └── src/
 ```
 
-Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
+Több kontextusú repository (a gyökérben van `GLOSSARY-MAP.md`):
 
 ```
 /
 ├── GLOSSARY-MAP.md
-├── docs/adr/                          ← system-wide decisions
+├── docs/adr/                          ← az egész rendszerre vonatkozó döntések
 └── src/
     ├── ordering/
     │   ├── GLOSSARY.md
-    │   └── docs/adr/                  ← context-specific decisions
+    │   └── docs/adr/                  ← a kontextus saját döntései
     └── billing/
         ├── GLOSSARY.md
         └── docs/adr/
 ```
 
-## Use the glossary's vocabulary
+## Használd a fogalomtár szavait
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+Ha a kimenetedben szakterületi fogalom szerepel (jegy címében, átalakítási javaslatban, feltevésben, teszt nevében), a fogalomtárban megadott kifejezést használd. Ne térj át olyan szinonimára, amelyet a fogalomtár kifejezetten kerül.
 
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+Ha a szükséges fogalom még nincs a fogalomtárban, az jelzés: vagy olyan nyelvet találsz ki, amelyet a projekt nem használ (gondold újra), vagy valódi hiányról van szó (jegyezd fel a `/domain-modeling` számára).
 
-## Flag ADR conflicts
+## Jelezd az ADR-ekkel való ütközést
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+Ha a kimeneted ellentmond egy meglévő ADR-nek, ezt mondd ki, ne írd felül csendben:
 
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _Ellentmond az ADR-0007-nek (eseményalapú rendelések), de érdemes újranyitni, mert…_

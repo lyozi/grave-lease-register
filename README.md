@@ -1,20 +1,23 @@
-# Grave Lease Register
+# Sírhelybérleti nyilvántartó (Grave Lease Register)
 
-Records who leases each grave in a cemetery and until when. University homework; the rules are in [docs/spec.md](docs/spec.md).
+Nyilvántartja, ki és meddig bérli egy temető sírhelyeit. Egyetemi házi feladat; a szabályok a [docs/spec.md](docs/spec.md) fájlban vannak.
 
-Online: https://grave-lease-register.azurewebsites.net (its passwords are not the demo ones below).
+Online: https://grave-lease-register.azurewebsites.net
 
-| Document | Language |
+A kipróbáláshoz nem kell regisztrálni: a bejelentkezésnél a **„Kipróbálom kezelőként”** vagy a **„Kipróbálom megtekintőként”** gombbal saját, kitalált példaadatokat kap, amelyeket más nem lát. Regisztrálni is lehet.
+
+| Dokumentum | Tartalom |
 |---|---|
-| [Specification for Moodle](docs/specifikacio.md) | Hungarian |
-| [Testing: criteria, checks and results](docs/teszteles.md) | Hungarian |
-| [Use of AI and decision cases](docs/mi-hasznalat.md) | Hungarian |
-| [Deployment to Azure](docs/telepites.md) | Hungarian |
-| [Full specification](docs/spec.md), [agent instructions](AGENTS.md) | English |
+| [Specifikáció (Moodle)](docs/specifikacio.md) | A beadott rövid specifikáció |
+| [Teljes specifikáció](docs/spec.md) | Szabályok, elfogadási feltételek, felhasználói történetek, döntések |
+| [Tesztelés](docs/teszteles.md) | Feltételek, kézi ellenőrzések, eredmények |
+| [Az MI használata](docs/mi-hasznalat.md) | Eszközök, munkamenet, döntési esetek |
+| [Telepítés](docs/telepites.md) | Az Azure-környezet és az újratelepítés |
+| [Ügynökutasítások](AGENTS.md) | Szabályok az MI-ügynököknek |
 
-## Run
+## Futtatás
 
-Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22.
+Kell hozzá a [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) és a [Node.js](https://nodejs.org) 22.
 
 ```
 npm ci --prefix web
@@ -22,22 +25,26 @@ npm run build --prefix web
 dotnet run --project src/GraveLeases.Api
 ```
 
-Then open http://localhost:5080. The first command downloads the website's packages and the second builds the website, so later only the third is needed.
+Utána nyissa meg a http://localhost:5080 címet. Az első parancs letölti a weboldal csomagjait, a második felépíti a weboldalt, így később csak a harmadik kell.
 
-On the first start the app creates its database, `src/GraveLeases.Api/grave-leases.db`, with invented graves, leases and two users.
+Első induláskor az alkalmazás létrehozza az adatbázisát (`src/GraveLeases.Api/grave-leases.db`) kitalált sírhelyekkel, bérletekkel és két felhasználóval.
 
-To work on the website, run `npm run dev --prefix web` beside the API and open http://localhost:5173. It shows each change at once.
+A weboldal fejlesztéséhez az API mellett futtassa az `npm run dev --prefix web` parancsot, és nyissa meg a http://localhost:5173 címet. Ez minden változtatást azonnal megmutat.
 
-## Sample users
+## Belépés
 
-| Name | Password | May |
+- **Vendégként:** egy gombnyomással, kezelőként vagy megtekintőként. Saját példatemetőt kap, a belépés egy napig érvényes.
+- **Regisztrációval:** a bejelentkezés alatti „Regisztráció” gombbal. Az új fiók kezelő, saját példatemetővel.
+- **Mintafelhasználókkal**, helyi futtatásnál:
+
+| Név | Jelszó | Mit tehet |
 |---|---|---|
-| `manager` | `manager-demo` | look and change |
-| `viewer` | `viewer-demo` | look |
+| `manager` | `manager-demo` | megtekint és módosít |
+| `viewer` | `viewer-demo` | megtekint |
 
-The passwords are public and for demonstration only. The settings `Passwords__Manager` and `Passwords__Viewer` replace them, if set before the first start. Never put real data in a register that uses them.
+Ezek a jelszavak nyilvánosak, csak bemutatásra valók. Ha az első indulás előtt be vannak állítva, a `Passwords__Manager` és a `Passwords__Viewer` beállítás felülírja őket; online ez történt. Ilyen jelszavakkal működő nyilvántartásba soha ne kerüljön valódi adat.
 
-## Test
+## Tesztek
 
 ```
 dotnet test

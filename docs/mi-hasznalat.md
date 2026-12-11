@@ -14,6 +14,8 @@ A munka menete:
 4. **Felülvizsgálat** (`code-review`): két független alügynök vizsgálta a kódot, külön a kódolási szabályok és külön a specifikáció szerint.
 5. **Telepítés**: az MI az Azure CLI-vel hozta létre és ellenőrizte az ingyenes környezetet (`docs/telepites.md`).
 6. **Megjelenés** (`implement`, `code-review`): kérésemre a weboldal a Temetőkataszter megjelenését kapta. Az MI a másik projekt forrásából átvette a témát (színek, betűk, sötét mód) és az elemeket (fejléc, lábléc, bejelentkezés, szűrőgombok, felugró üzenetek, párbeszédablakok), és maga választotta ki, mit érdemes még átvenni: a keresőt és a sorok elrendezését. Az eredményt böngészőben, asztali és telefonos méretben ellenőrizte.
+7. **Vendégbelépés és regisztráció** (`tdd`): kérésemre az értékelő regisztráció nélkül, egy gombbal is beléphet, és regisztrálni is lehet. Azt, hogy minden vendég és új fiók saját példatemetőt kapjon, az MI választotta: így az értékelők nem írják át egymás adatait, és idegen nem módosíthatja a közös nyilvántartást. Előbb 18 új tesztet írt, amelyek mind elbuktak, csak utána a kódot; a régi adatbázisokat egy új migráció viszi át. A végén böngészőben is kipróbálta a vendégbelépést és a regisztráció hibaüzeneteit.
+8. **Magyar dokumentáció:** kérésemre az MI minden dokumentumot magyarra fordított, a teljes specifikációt (`docs/spec.md`) is.
 
 Az MI-t így legalább három fejlesztési fázisban használtam: követelményelemzés, implementáció, tesztelés. A telepítés a negyedik.
 
@@ -23,7 +25,7 @@ Az MI-t így legalább három fejlesztési fázisban használtam: követelménye
 |---|---|
 | `AGENTS.md` (a `CLAUDE.md` erre hivatkozik) | Felépítés, parancsok és kötelező szabályok minden ügynöknek. Például: a bérletszabály csak a `Leasing/` mappában lehet; a mai dátum mindig romániai idő szerint, a beinjektált órából; új hibakódhoz öt nyelvű szöveg kell; a migrációk nem írhatók át. |
 | `.claude/skills/change-lease-rule` | Lépések egy bérletszabály módosításához, a változtatási igényhez: érintett feltételek, specifikáció, előbb bukó teszt, migráció, öt nyelv, regresszió. |
-| `.claude/skills/verify-register` | A nyolc elfogadási feltétel ellenőrzése bizonyítékokkal, verziózárás vagy beadás előtt. |
+| `.claude/skills/verify-register` | A kilenc elfogadási feltétel ellenőrzése bizonyítékokkal, verziózárás vagy beadás előtt. |
 | `.claude/agents/spec-reviewer.md` | Csak olvasó felülvizsgáló ügynök: a változást a specifikációhoz méri, előbb a határeseteket nézi. A kódfelülvizsgálat egyik fele ezzel futott. |
 | `docs/agents/` | A GitHub-jegykezelés és a címkék leírása a skillek számára. |
 | `.claude/launch.json` | Az API és a weboldal indítása az eszköz böngészős előnézetéhez. |
@@ -67,7 +69,7 @@ A szabályok működtek. Például a jegyek alügynökei maguktól a beinjektál
 - **Eszköz és kontextus:** a `code-review` skill két párhuzamos alügynöke a `main…feat/lease-register-v1` különbségen: az egyik az `AGENTS.md` szerint, a másik (`spec-reviewer`) a `docs/spec.md` szerint.
 - **Javaslatok és döntések:**
   - *Ha az állapotot UTC szerint számolnánk, egyetlen teszt sem bukna el* (a felülvizsgáló ki is próbálta). **Elfogadtam.** Hajnali 0 és 2 óra között egy tegnap lejárt bérlet tévesen „hamarosan lejár” lenne. Új teszt: `AC3_Status_changes_at_midnight_in_Romania`, téli és nyári időszámítással is.
-  - *A weboldal megismétli a hosszabbíthatóság szabályát* (`AGENTS.md`: „A lease rule lives in `Leasing/` and nowhere else”). **Elfogadtam:** az API `canRenew` mezőt ad (`AC6_Grave_says_whether_its_lease_can_be_renewed`).
+  - *A weboldal megismétli a hosszabbíthatóság szabályát* (`AGENTS.md`: „Bérletszabály csak a `Leasing/` mappában lehet”). **Elfogadtam:** az API `canRenew` mezőt ad (`AC6_Grave_says_whether_its_lease_can_be_renewed`).
   - *A rögzítés és a hosszabbítás közös lépéseit ki lehetne emelni.* **Elvetettem:** két rövid, könnyen olvasható függvény érthetőbb, mint egy közös absztrakció. A védésen magyaráznom kell a kódot.
   - *A dátummező a böngésző nyelvét követi, nem az alkalmazásét.* **Részben elfogadtam:** a mező alatt a választott nyelven megjelenik a dátum, így a nap és a hónap felcserélése mentés előtt látszik.
 - **Ellenőrzés:** az állapotszámítást szándékosan UTC-re cseréltem; az új teszt 4 esetéből 2 elbukott, a helyes kódon mind a 4 átment. Utána a teljes készlet 69 tesztje átment (`298d1b2`).

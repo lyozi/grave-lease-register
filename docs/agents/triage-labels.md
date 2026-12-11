@@ -1,15 +1,15 @@
-# Triage Labels
+# Osztályozó címkék
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
+A skillek öt szabványos osztályozási szerepet használnak. Ez a fájl megadja, melyik szerephez melyik címke tartozik a repository jegykezelőjében.
 
-| Label in mattpocock/skills | Label in our tracker | Meaning                                  |
-| -------------------------- | -------------------- | ---------------------------------------- |
-| `needs-triage`             | `needs-triage`       | Maintainer needs to evaluate this issue  |
-| `needs-info`               | `needs-info`         | Waiting on reporter for more information |
-| `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
-| `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
-| `wontfix`                  | `wontfix`            | Will not be actioned                     |
+| Címke a mattpocock/skills-ben | Címke a jegykezelőnkben | Jelentés                                         |
+| ----------------------------- | ----------------------- | ------------------------------------------------ |
+| `needs-triage`                | `needs-triage`          | A karbantartónak még értékelnie kell             |
+| `needs-info`                  | `needs-info`            | További információra vár a bejelentőtől          |
+| `ready-for-agent`             | `ready-for-agent`       | Teljesen specifikált, felügyelet nélküli ügynök is elvégezheti |
+| `ready-for-human`             | `ready-for-human`       | Embernek kell megvalósítania                     |
+| `wontfix`                     | `wontfix`               | Nem foglalkozunk vele                            |
 
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+Ha egy skill egy szerepet említ (például „tedd rá a felügyelet nélküli ügynöknek szóló címkét”), a táblázat megfelelő címkéjét használd.
 
-Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
+A „Címke a jegykezelőnkben” oszlopot írd át, ha más szóhasználatot használsz.

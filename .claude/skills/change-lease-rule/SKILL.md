@@ -1,14 +1,14 @@
 ---
 name: change-lease-rule
-description: Change or add a lease rule, such as lease length, status limits, overlap or renewal. Use for the instructor's change request and for any edit under Leasing/.
+description: Bérletszabály módosítása vagy új szabály, például a bérlet hossza, az állapothatárok, az átfedés vagy a hosszabbítás. Ezt használd az oktató változtatási igényéhez és minden `Leasing/` alatti módosításhoz.
 ---
 
-# Change a lease rule
+# Bérletszabály módosítása
 
-1. Find the rules and acceptance criteria in `docs/spec.md` that the change touches. List them, with the code and tests behind each.
-2. Update `docs/spec.md`, then `docs/specifikacio.md`: the rule, the criterion and the changes section. Keep the Hungarian file within 4000 characters.
-3. Write a failing test for the new rule through the HTTP API. Include the days on both sides of any limit. Run it and keep the failing output.
-4. Change the rule in `src/GraveLeases.Api/Leasing/`.
-5. If the schema changes, add a migration, and test that a database made by the previous version keeps its leases.
-6. If there is a new refusal code, add its text in all five languages.
-7. Run `dotnet test` and `npm run build --prefix web`. Every earlier test must pass. If one must change, say which criterion changed.
+1. Keresd meg a `docs/spec.md`-ben azokat a szabályokat és elfogadási feltételeket, amelyeket a változás érint. Sorold fel őket a mögöttük álló kóddal és tesztekkel együtt.
+2. Frissítsd a `docs/spec.md`-t, majd a `docs/specifikacio.md`-t: a szabályt, a feltételt és a változások részt. A magyar fájl maradjon 4000 karakteren belül.
+3. Írj az új szabályra a HTTP API-n keresztül egy elbukó tesztet. Minden határ mindkét oldalán lévő napot vedd bele. Futtasd, és őrizd meg a bukó kimenetet.
+4. Módosítsd a szabályt a `src/GraveLeases.Api/Leasing/` mappában.
+5. Ha a séma változik, adj hozzá migrációt, és teszteld, hogy az előző változattal készült adatbázis megtartja a bérleteit.
+6. Ha új elutasító kód van, add meg a szövegét mind az öt nyelven.
+7. Futtasd a `dotnet test` és az `npm run build --prefix web` parancsot. Minden korábbi tesztnek át kell mennie. Ha valamelyiket módosítani kell, mondd meg, melyik feltétel változott.

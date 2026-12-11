@@ -1,54 +1,56 @@
-# Grave Lease Register
+# Sírhelybérleti nyilvántartó (Grave Lease Register)
 
-Records who leases each grave and until when. Homework for a university course on software development with AI.
+Nyilvántartja, ki és meddig bérli az egyes sírhelyeket. Házi feladat az MI-támogatott szoftverfejlesztés egyetemi tárgyhoz.
 
-- `docs/spec.md`: rules, vocabulary and acceptance criteria. It wins over the code.
-- `docs/specifikacio.md`: the Hungarian version submitted to Moodle. At most 4000 characters.
+- `docs/spec.md`: szabályok, fogalmak és elfogadási feltételek. Eltérés esetén ez az irányadó, nem a kód.
+- `docs/specifikacio.md`: a Moodle-ra beadott rövid változat. Legfeljebb 4000 karakter.
 
-## Layout
+## Felépítés
 
-| Path | What |
+| Útvonal | Tartalom |
 |---|---|
 | `src/GraveLeases.Api/` | ASP.NET Core API (.NET 10), EF Core, SQLite |
-| `src/GraveLeases.Api/Leasing/` | Every lease rule. No HTTP, no database |
-| `tests/GraveLeases.Api.Tests/` | xUnit tests that call the API over HTTP |
+| `src/GraveLeases.Api/Leasing/` | Minden bérletszabály. Nincs benne HTTP és adatbázis |
+| `src/GraveLeases.Api/Endpoints/AccountEndpoints.cs` | Bejelentkezés, vendégbelépés, regisztráció |
+| `tests/GraveLeases.Api.Tests/` | xUnit-tesztek, amelyek HTTP-n hívják az API-t |
 | `web/` | React + TypeScript + Vite + Chakra UI |
-| `web/src/theme/`, `web/src/components/primitives/` | Copied from the Cemetery Registry's frontend, so both apps look alike |
+| `web/src/theme/`, `web/src/components/primitives/` | A Temetőkataszter frontendjéből átvéve, hogy a két alkalmazás egyformán nézzen ki |
 
-## Commands
+## Parancsok
 
-| Command | What |
+| Parancs | Mit csinál |
 |---|---|
-| `dotnet test` | All automated tests |
-| `dotnet run --project src/GraveLeases.Api` | API on http://localhost:5080 |
-| `npm run dev --prefix web` | Website on http://localhost:5173, forwards `/api` to the API |
-| `npm run build --prefix web` | Type-checks, builds into the API's `wwwroot` |
-| `scripts/deploy.ps1` | Tests, builds and deploys to Azure (docs/telepites.md) |
-| `scripts/package.ps1` | Makes the Moodle ZIP and documents in `submission/` |
+| `dotnet test` | Az összes automatikus teszt |
+| `dotnet run --project src/GraveLeases.Api` | API a http://localhost:5080 címen |
+| `npm run dev --prefix web` | Weboldal a http://localhost:5173 címen, az `/api` kéréseket az API-nak továbbítja |
+| `npm run build --prefix web` | Típusellenőrzés, majd fordítás az API `wwwroot` mappájába |
+| `scripts/deploy.ps1` | Tesztel, fordít és Azure-ra telepít (docs/telepites.md) |
+| `scripts/package.ps1` | Elkészíti a Moodle-ZIP-et és a dokumentumokat a `submission/` mappában |
 
-## Rules for changes
+## Szabályok a változtatásokhoz
 
-- A lease rule lives in `Leasing/` and nowhere else. The website never recalculates a status or an end date.
-- Read today's date from the injected `TimeProvider`, in Europe/Bucharest. Never from `DateTime.Now` or `UtcNow`.
-- Dates without a time are `DateOnly`, and `yyyy-MM-dd` in JSON.
-- Status is never stored.
-- Every endpoint needs a login unless it is the login itself. Every change needs the manager role.
-- The API returns refusal codes, not sentences. A new code needs a text in all five languages.
-- A schema change is a new migration. Never edit an existing one or delete a database to make it fit: stored leases must survive.
-- Test through the HTTP API, with a fixed date and a temporary SQLite file. Name the criterion: `AC6_...`.
-- The website looks like the Cemetery Registry. Use its theme tokens (`surface`, `accent`, `warm`, `danger`…) and primitives, not raw colours, so light and dark mode both work.
-- Code and comments are in English. All names and graves are invented, because the repository is public.
+- Bérletszabály csak a `Leasing/` mappában lehet. A weboldal soha nem számol újra állapotot vagy lejáratot.
+- A mai dátumot a beinjektált `TimeProvider` adja, Europe/Bucharest szerint. Soha nem `DateTime.Now` vagy `UtcNow`.
+- Az időrész nélküli dátum `DateOnly`, JSON-ban `yyyy-MM-dd`.
+- Az állapotot soha nem tároljuk.
+- Minden végponthoz bejelentkezés kell, kivéve a bejelentkezést, a vendégbelépést és a regisztrációt. Minden módosításhoz kezelői szerepkör kell.
+- Egy felhasználó csak a saját temetőjének sírhelyeit látja: minden sírhely-lekérdezés a bejelentkezett felhasználó temetőjére szűr.
+- Az API elutasító kódot küld, nem mondatot. Új kódhoz mind az öt nyelven kell szöveg.
+- Sémaváltozás új migrációval jár. Meglévő migrációt soha ne módosíts, és adatbázist se törölj, hogy illeszkedjen: a tárolt bérleteknek meg kell maradniuk.
+- HTTP API-n keresztül tesztelj, rögzített dátummal és ideiglenes SQLite-fájllal. Nevezd meg a feltételt: `AC6_...`.
+- A weboldal úgy néz ki, mint a Temetőkataszter. A témájának tokenjeit (`surface`, `accent`, `warm`, `danger`…) és elemeit használd, ne nyers színeket, hogy a világos és a sötét mód is működjön.
+- A kód és a megjegyzések angolul, a dokumentáció magyarul készül. Minden név és sírhely kitalált, mert a repository nyilvános.
 
-## Agent skills
+## Ügynök-skillek
 
-### Issue tracker
+### Jegykezelő
 
-GitHub Issues on `lyozi/grave-lease-register`. See `docs/agents/issue-tracker.md`.
+GitHub Issues a `lyozi/grave-lease-register` repositoryban. Lásd: `docs/agents/issue-tracker.md`.
 
-### Triage labels
+### Osztályozó címkék
 
-The five default labels. See `docs/agents/triage-labels.md`.
+Az öt alapértelmezett címke. Lásd: `docs/agents/triage-labels.md`.
 
-### Domain docs
+### Szakterületi dokumentáció
 
-Single-context; the vocabulary is in `docs/spec.md`. See `docs/agents/domain.md`.
+Egyetlen kontextus; a fogalmak a `docs/spec.md`-ben vannak. Lásd: `docs/agents/domain.md`.

@@ -1,46 +1,46 @@
-# Issue tracker: GitHub
+# Jegykezelő: GitHub
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+A repository jegyei és specifikációi GitHub-jegyek (issue). Minden művelethez a `gh` parancssori eszközt használd.
 
-## Conventions
+## Szokások
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
-- **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
-- **Comment on an issue**: `gh issue comment <number> --body "..."`
-- **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: `gh issue close <number> --comment "..."`
+- **Jegy létrehozása**: `gh issue create --title "..." --body "..."`. Többsoros szöveghez használj heredocot.
+- **Jegy olvasása**: `gh issue view <szám> --json number,title,body,labels,comments`.
+- **Jegyek listázása**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` a megfelelő `--label` és `--state` szűrőkkel.
+- **Jegy alárendelése egy szülőjegynek**: `gh issue create --parent <szülő> ...`, vagy utólag `gh issue edit <szülő> --add-sub-issue <gyerek>` (`gh` 2.94-től). Régebbi `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<szülő>/sub_issues -F sub_issue_id=<gyerek-adatbázis-azonosító>` (adatbázis-azonosító, ahogy lent, a **Blokkolás** pontban). Alárendelés nélkül írd a gyerekjegy elejére: `Part of #<szülő>`.
+- **Hozzászólás egy jegyhez**: `gh issue comment <szám> --body "..."`
+- **Címke felvétele / levétele**: `gh issue edit <szám> --add-label "..."` / `--remove-label "..."`
+- **Lezárás**: `gh issue close <szám> --comment "..."`
 
-Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
+A repositoryt a `git remote -v` adja meg; a `gh` ezt magától megteszi, ha a klónon belül fut.
 
-## Pull requests as a triage surface
+## Pull requestek mint osztályozandó kérések
 
-**PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
+**A pull requestek kérésnek számítanak: nem.** _(Állítsd `yes`-re, ha a repository a külső pull requesteket funkciókérésnek tekinti; a `/triage` ezt a jelzőt olvassa.)_
 
-When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
+Ha `yes`, a pull requestek ugyanazokat a címkéket és állapotokat kapják, mint a jegyek, a megfelelő `gh pr` parancsokkal:
 
-- **Read a PR**: `gh pr view <number> --comments` and `gh pr diff <number>` for the diff.
-- **List external PRs for triage**: `gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
-- **Comment / label / close**: `gh pr comment`, `gh pr edit --add-label`/`--remove-label`, `gh pr close`.
+- **Pull request olvasása**: `gh pr view <szám> --comments`, a különbséghez `gh pr diff <szám>`.
+- **Külső pull requestek listázása osztályozáshoz**: `gh api --paginate 'repos/{owner}/{repo}/pulls?state=open' --jq '.[] | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR") | not) | {number, title, author: .user.login, author_association, labels: [.labels[].name]}'`.
+- **Hozzászólás / címke / lezárás**: `gh pr comment`, `gh pr edit --add-label`/`--remove-label`, `gh pr close`.
 
-GitHub shares one number space across issues and PRs, so a bare `#42` may be either: resolve with `gh pr view 42` and fall back to `gh issue view 42`.
+A GitHubon a jegyek és a pull requestek számai közösek, így egy puszta `#42` bármelyik lehet: előbb `gh pr view 42`, ha az nem talál, `gh issue view 42`.
 
-## When a skill says "publish to the issue tracker"
+## Ha egy skill azt mondja: „tedd közzé a jegykezelőben”
 
-Create a GitHub issue.
+Hozz létre egy GitHub-jegyet.
 
-## When a skill says "fetch the relevant ticket"
+## Ha egy skill azt mondja: „olvasd be a vonatkozó jegyet”
 
-Read it as in **Read an issue** above.
+A fenti **Jegy olvasása** szerint olvasd be.
 
-## Wayfinding operations
+## Útkereső műveletek
 
-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+A `/wayfinder` használja. A **térkép** egyetlen jegy, a feladatok a **gyerek**jegyei.
 
-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
-- **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). GitHub reports `issue_dependencies_summary.blocked_by` (open blockers only, the live gate). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
-- **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Térkép**: egyetlen `wayfinder:map` címkéjű jegy, a Notes / Decisions-so-far / Fog szöveggel. `gh issue create --label wayfinder:map`.
+- **Gyerekjegy**: GitHub-aljegyként a térképhez kapcsolt jegy (lásd: **Jegy alárendelése egy szülőjegynek**). Ahol nincs aljegy, vedd fel a gyereket a térkép feladatlistájába, és írd a gyerekjegy elejére: `Part of #<térkép>`. Címkék: `wayfinder:<típus>` (`research`/`prototype`/`grilling`/`task`). Elvállaláskor a jegy a munkát végző fejlesztőhöz kerül.
+- **Blokkolás**: a GitHub **saját jegyfüggőségei**, a hivatalos, a felületen is látható forma. Új él: `gh api --method POST repos/<owner>/<repo>/issues/<gyerek>/dependencies/blocked_by -F issue_id=<blokkoló-adatbázis-azonosító>`, ahol a `<blokkoló-adatbázis-azonosító>` a blokkoló jegy számszerű **adatbázis-azonosítója** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`), _nem_ a `#szám` és nem a `node_id`. A GitHub az `issue_dependencies_summary.blocked_by` mezőben adja meg (csak a nyitott blokkolókat, ez az élő kapu). Ahol nincs függőség, írd a gyerekjegy elejére: `Blocked by: #<n>, #<n>`. Egy jegy akkor szabad, ha minden blokkolója le van zárva.
+- **Határ lekérdezése**: listázd a térkép nyitott gyerekeit (`gh issue list --state open`, a térkép aljegyeire vagy feladatlistájára szűkítve), hagyd ki azokat, amelyeknek nyitott blokkolójuk (`issue_dependencies_summary.blocked_by > 0`, vagy nyitott jegy a `Blocked by` sorban) vagy felelősük van; a térkép sorrendjében az első nyer.
+- **Elvállalás**: `gh issue edit <n> --add-assignee @me`, a munkamenet első írása.
+- **Lezárás**: `gh issue comment <n> --body "<válasz>"`, majd `gh issue close <n>`, végül egy hivatkozás (lényeg + link) a térkép Decisions-so-far részéhez.

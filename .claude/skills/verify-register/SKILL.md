@@ -1,11 +1,11 @@
 ---
 name: verify-register
-description: Check the whole app against its eight acceptance criteria and report the evidence for each. Use before tagging a version or submitting.
+description: Az egész alkalmazás ellenőrzése a kilenc elfogadási feltétel alapján, mindegyikhez bizonyítékkal. Verziócímke vagy beadás előtt használd.
 ---
 
-# Verify the register
+# A nyilvántartó ellenőrzése
 
-1. Run `dotnet test` and `npm run build --prefix web`.
-2. For each criterion in `docs/spec.md`, name the tests that prove it. A criterion without one is a failure.
-3. Start the built app on a new database and follow the manual checks in `docs/teszteles.md` in a browser.
-4. Report one line per criterion: passed or failed, and the evidence. Never report a check you did not run as passed.
+1. Futtasd a `dotnet test` és az `npm run build --prefix web` parancsot.
+2. A `docs/spec.md` minden feltételéhez nevezd meg az azt igazoló teszteket. Teszt nélküli feltétel hibának számít.
+3. Indítsd el a lefordított alkalmazást új adatbázissal, és böngészőben kövesd a `docs/teszteles.md` kézi ellenőrzéseit.
+4. Feltételenként egy sorban jelentsd: sikerült vagy nem, és a bizonyítékot. Amit nem futtattál, azt soha ne jelentsd sikeresnek.
