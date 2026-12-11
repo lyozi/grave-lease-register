@@ -491,3 +491,5 @@ src/GraveLeases.Api/wwwroot/
 submission/
 .claude/worktrees/
 .claude/settings.local.json
+publish/
+publish.zip

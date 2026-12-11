@@ -2,6 +2,16 @@
 
 Records who leases each grave in a cemetery and until when. University homework; the rules are in [docs/spec.md](docs/spec.md).
 
+Online: https://grave-lease-register.azurewebsites.net (its passwords are not the demo ones below).
+
+| Document | Language |
+|---|---|
+| [Specification for Moodle](docs/specifikacio.md) | Hungarian |
+| [Testing: criteria, checks and results](docs/teszteles.md) | Hungarian |
+| [Use of AI and decision cases](docs/mi-hasznalat.md) | Hungarian |
+| [Deployment to Azure](docs/telepites.md) | Hungarian |
+| [Full specification](docs/spec.md), [agent instructions](AGENTS.md) | English |
+
 ## Run
 
 Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js](https://nodejs.org) 22.
