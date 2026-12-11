@@ -1,5 +1,5 @@
 # Builds the website and the API, and puts them on Azure. Needs the Azure CLI, logged in (az login).
-# The Azure resources were made once by hand: see docs/deploy.md.
+# The Azure resources were made once by hand: see docs/telepites.md.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $out = Join-Path $root 'publish'
