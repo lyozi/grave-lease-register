@@ -61,6 +61,7 @@ export const sk: Texts = {
   latest: 'Najnovší',
   justSaved: 'Nový',
   grave: 'Hrobové miesto',
+  close: 'Zavrieť',
   cancel: 'Zrušiť',
   newLease: 'Nový nájom',
   renewQuestion: (leaseholder) => `Predĺžiť nájom, ktorý má ${leaseholder}?`,

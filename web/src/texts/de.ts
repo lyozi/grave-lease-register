@@ -55,6 +55,7 @@ export const de: Texts = {
   latest: 'Aktuellstes',
   justSaved: 'Neu',
   grave: 'Grab',
+  close: 'Schließen',
   cancel: 'Abbrechen',
   newLease: 'Neues Nutzungsrecht',
   renewQuestion: (leaseholder) => `Das Nutzungsrecht von ${leaseholder} verlängern?`,

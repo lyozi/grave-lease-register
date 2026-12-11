@@ -12,19 +12,8 @@ export const easing = {
 
 // Milliseconds.
 export const duration = {
-  hover: 150,
-  lift: 160,
-  sheetIn: 200,
-  sheetOut: 100,
-  routeOut: 100,
   routeIn: 200,
-  arrive: 250,
-  reveal: 450,
-  countUp: 900,
   pulse: 800,
-  dots: 900,
-  reducedFade: 120,
-  reducedRouteOut: 30,
   reducedPulse: 1600,
 } as const;
 

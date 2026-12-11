@@ -21,7 +21,7 @@ import {
   useDisclosure,
   VStack,
 } from '@chakra-ui/react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { send, type ErrorCode, type GraveDetails, type Lease, type User } from './api'
 import { HeroPanel, PageShell, SectionLabel, Surface } from './components/primitives'
 import PulseBox from './components/PulseBox'
@@ -45,6 +45,8 @@ export function GravePage({ t, graveId, user, onError }: Props) {
   const recordModal = useDisclosure()
   const renewModal = useDisclosure()
   const toast = useAppToast()
+  // Where the focus goes when a dialog closes: the Renew button may be gone by then.
+  const leasesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     load()
@@ -102,7 +104,9 @@ export function GravePage({ t, graveId, user, onError }: Props) {
 
           <Grid templateColumns={{ base: '1fr', md: isManager ? 'minmax(0, 1.6fr) minmax(0, 1fr)' : '1fr' }} gap={5} mt={6} alignItems="start">
             <Surface p={{ base: 5, md: 6 }}>
-              <SectionLabel>{t.leases}</SectionLabel>
+              <Box ref={leasesRef} tabIndex={-1} outline="none" _focusVisible={{ boxShadow: 'outline' }} borderRadius="sm">
+                <SectionLabel>{t.leases}</SectionLabel>
+              </Box>
               <LeaseHistory t={t} leases={grave.leases} savedId={savedId} />
             </Surface>
 
@@ -137,6 +141,7 @@ export function GravePage({ t, graveId, user, onError }: Props) {
                 onError={onError}
                 onRenewed={(lease) => showSaved(t.leaseRenewed, lease)}
                 onRefused={load}
+                finalFocusRef={leasesRef}
               />
               <RecordModal
                 t={t}
@@ -145,6 +150,7 @@ export function GravePage({ t, graveId, user, onError }: Props) {
                 graveId={graveId}
                 onError={onError}
                 onSaved={(lease) => showSaved(t.leaseSaved, lease)}
+                finalFocusRef={leasesRef}
               />
             </>
           )}
@@ -196,13 +202,10 @@ function LeaseHistory({ t, leases, savedId }: { t: Texts; leases: Lease[]; saved
               {isLatest && <Tag>{t.latest}</Tag>}
               {lease.id === savedId && <Tag warm>{t.justSaved}</Tag>}
             </Flex>
-            <Text fontSize="sm" color="textMuted" mt={0.5}>
-              <Box as="span" srOnly>{t.start}: </Box>
-              {formatDate(lease.start, t.locale)}
-              <Box as="span" aria-hidden="true"> – </Box>
-              <Box as="span" srOnly>, {t.end}: </Box>
-              {formatDate(lease.end, t.locale)}
-            </Text>
+            <Flex fontSize="sm" color="textMuted" mt={0.5} columnGap={4} flexWrap="wrap">
+              <Text><Box as="span" color="textSubtle">{t.start}: </Box>{formatDate(lease.start, t.locale)}</Text>
+              <Text><Box as="span" color="textSubtle">{t.end}: </Box>{formatDate(lease.end, t.locale)}</Text>
+            </Flex>
           </Box>
         )
       })}
@@ -238,10 +241,11 @@ interface RenewModalProps {
   onError: (error: unknown) => ErrorCode
   onRenewed: (lease: Lease) => Promise<void>
   onRefused: () => Promise<void>
+  finalFocusRef: RefObject<HTMLDivElement | null>
 }
 
 /** Asks before renewing. The dates of the new lease come from the API. */
-function RenewModal({ t, isOpen, onClose, graveId, leaseholder, onError, onRenewed, onRefused }: RenewModalProps) {
+function RenewModal({ t, isOpen, onClose, graveId, leaseholder, onError, onRenewed, onRefused, finalFocusRef }: RenewModalProps) {
   const [error, setError] = useState<ErrorCode | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -260,18 +264,18 @@ function RenewModal({ t, isOpen, onClose, graveId, leaseholder, onError, onRenew
     } catch (error) {
       const code = onError(error)
       setError(code)
-      // Someone else has just renewed it: show their lease.
-      if (code === 'leaseStillActive') await onRefused()
+      // Someone else has just changed it: show what is there now.
+      if (code === 'leaseStillActive' || code === 'noLeaseToRenew') await onRefused()
     }
     setBusy(false)
   }
 
   return (
-    <Modal {...modalProps} isOpen={isOpen} onClose={close}>
+    <Modal {...modalProps} isOpen={isOpen} onClose={close} finalFocusRef={finalFocusRef}>
       <ModalOverlay />
       <ModalContent>
         <ModalHeader>{t.renewTitle}</ModalHeader>
-        <ModalCloseButton aria-label={t.cancel} />
+        <ModalCloseButton aria-label={t.close} />
         <ModalBody>
           <Text fontSize="lg" mb={2}>{t.renewQuestion(leaseholder)}</Text>
           <Text fontSize="sm" color="textMuted">{t.renewHint}</Text>
@@ -279,7 +283,7 @@ function RenewModal({ t, isOpen, onClose, graveId, leaseholder, onError, onRenew
         </ModalBody>
         <ModalFooter>
           <Button variant="ghost" onClick={close}>{t.cancel}</Button>
-          <Button variant="primary" onClick={renew} isLoading={busy} isDisabled={error === 'leaseStillActive'}>
+          <Button variant="primary" onClick={renew} isLoading={busy} isDisabled={error === 'leaseStillActive' || error === 'noLeaseToRenew'}>
             {t.renew}
           </Button>
         </ModalFooter>
@@ -295,13 +299,14 @@ interface RecordModalProps {
   graveId: string
   onError: (error: unknown) => ErrorCode
   onSaved: (lease: Lease) => Promise<void>
+  finalFocusRef: RefObject<HTMLDivElement | null>
 }
 
 /** The codes that belong to one box of the form. Any other is shown under the form. */
 const leaseholderErrors: ErrorCode[] = ['leaseholderRequired']
 const startErrors: ErrorCode[] = ['startInvalid', 'startInFuture']
 
-function RecordModal({ t, isOpen, onClose, graveId, onError, onSaved }: RecordModalProps) {
+function RecordModal({ t, isOpen, onClose, graveId, onError, onSaved, finalFocusRef }: RecordModalProps) {
   // Kept after a refusal, so nothing typed is lost.
   const [leaseholder, setLeaseholder] = useState('')
   const [start, setStart] = useState('')
@@ -334,12 +339,12 @@ function RecordModal({ t, isOpen, onClose, graveId, onError, onSaved }: RecordMo
   const otherError = error && !leaseholderErrors.includes(error) && !startErrors.includes(error) ? error : null
 
   return (
-    <Modal {...modalProps} isOpen={isOpen} onClose={close} initialFocusRef={firstBox}>
+    <Modal {...modalProps} isOpen={isOpen} onClose={close} initialFocusRef={firstBox} finalFocusRef={finalFocusRef}>
       <ModalOverlay />
       {/* noValidate: the browser's own messages would not be in the chosen language. */}
       <ModalContent as="form" onSubmit={submit} noValidate>
         <ModalHeader>{t.recordTitle}</ModalHeader>
-        <ModalCloseButton aria-label={t.cancel} />
+        <ModalCloseButton aria-label={t.close} />
         <ModalBody>
           <Text fontSize="sm" color="textMuted" mb={4}>{t.recordHint}</Text>
           <VStack spacing={4} align="stretch">

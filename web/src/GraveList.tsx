@@ -10,8 +10,6 @@ import { formatDate, type Texts } from './texts'
 
 export type Filter = Status | 'all'
 
-const statuses: Status[] = ['free', 'active', 'expiringSoon', 'expired']
-
 interface Props {
   t: Texts
   filter: Filter
@@ -50,8 +48,10 @@ export function GraveList({ t, filter, onFilter, search, onSearch, onError }: Pr
   }
 
   const found = graves?.filter((grave) => matches(grave, search, t)) ?? []
-  const shown = found.filter((grave) => filter === 'all' || grave.status === filter)
-  const count = (status: Filter) => found.filter((grave) => status === 'all' || grave.status === status).length
+  const withStatus = (status: Filter) => found.filter((grave) => status === 'all' || grave.status === status)
+  const shown = withStatus(filter)
+  // Every status has a text, so a new status gets its chip too.
+  const statuses = Object.keys(t.statuses) as Status[]
 
   return (
     <PageShell>
@@ -97,7 +97,7 @@ export function GraveList({ t, filter, onFilter, search, onSearch, onError }: Pr
             onClick={() => onFilter(status)}
           >
             {status === 'all' ? t.allStatuses : t.statuses[status]}
-            <Box as="span" ml={1.5} opacity={0.75} fontWeight={500}>{graves ? count(status) : ''}</Box>
+            <Box as="span" ml={1.5} opacity={0.75} fontWeight={500}>{graves ? withStatus(status).length : ''}</Box>
           </Chip>
         ))}
       </Flex>

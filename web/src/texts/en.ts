@@ -84,6 +84,7 @@ export const en = {
   latest: 'Latest',
   justSaved: 'New',
   grave: 'Grave',
+  close: 'Close',
   cancel: 'Cancel',
   newLease: 'New lease',
   renewQuestion: (leaseholder: string) => `Renew the lease held by ${leaseholder}?`,

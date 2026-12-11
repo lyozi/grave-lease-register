@@ -34,8 +34,8 @@ export function LoginForm({ t, sessionEnded, onLogIn }: Props) {
 
   return (
     <PageShell maxW="480px">
-      <Surface as="form" onSubmit={submit} position="relative" p={{ base: 6, md: 8 }}>
-        <SpinnerOverlay isLoading={busy} />
+      <Surface as="form" onSubmit={submit} onChange={() => setError(null)} position="relative" p={{ base: 6, md: 8 }}>
+        <SpinnerOverlay isLoading={busy} label={t.loading} />
         <SectionLabel>{t.appName}</SectionLabel>
         <PageTitle size="lg" mb={6}>{t.logIn}</PageTitle>
 

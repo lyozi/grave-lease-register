@@ -111,7 +111,7 @@ export function Header({ t, language, onLanguage, user, onLogOut }: Props) {
       <Drawer isOpen={drawer.isOpen} placement="right" onClose={drawer.onClose} size="xs">
         <DrawerOverlay />
         <DrawerContent bg="heroBg" color="heroText">
-          <DrawerCloseButton size="lg" color="whiteAlpha.800" />
+          <DrawerCloseButton size="lg" color="whiteAlpha.800" aria-label={t.close} />
           <DrawerHeader fontFamily="heading" color="heroText" borderBottomWidth="1px" borderColor="whiteAlpha.300">
             {t.menu}
           </DrawerHeader>

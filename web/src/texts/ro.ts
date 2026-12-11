@@ -59,6 +59,7 @@ export const ro: Texts = {
   latest: 'Cea mai recentă',
   justSaved: 'Nouă',
   grave: 'Mormânt',
+  close: 'Închide',
   cancel: 'Anulare',
   newLease: 'Concesiune nouă',
   renewQuestion: (leaseholder) => `Prelungiți concesiunea deținută de ${leaseholder}?`,

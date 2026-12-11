@@ -5,9 +5,9 @@ import type { Texts } from '../texts'
 // The status is always written out, so it never depends on colour alone.
 const looks: Record<Status, FlexProps> = {
   free: { bg: 'surfaceAlt', color: 'textMuted', borderColor: 'borderStrong' },
-  active: { bg: 'moss.50', color: 'moss.700', borderColor: 'moss.300', _dark: { bg: 'moss.900', color: 'moss.200', borderColor: 'moss.700' } },
-  expiringSoon: { bg: 'warmSoft', color: 'brass.700', borderColor: 'warm', _dark: { color: 'brass.100' } },
-  expired: { bg: 'dangerSoft', color: 'danger', borderColor: 'brick.200', _dark: { borderColor: 'brick.700' } },
+  active: { bg: 'successSoft', color: 'successText', borderColor: 'successBorder' },
+  expiringSoon: { bg: 'warmSoft', color: 'warmText', borderColor: 'warm' },
+  expired: { bg: 'dangerSoft', color: 'danger', borderColor: 'dangerBorder' },
 }
 
 export function StatusBadge({ t, status, ...rest }: { t: Texts; status: Status } & FlexProps) {

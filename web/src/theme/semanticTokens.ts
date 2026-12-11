@@ -44,6 +44,12 @@ export const semanticTokens = {
     onDanger: { default: "stone.50", _dark: "brick.900" },
     success: { default: "moss.500", _dark: "moss.300" },
     successHover: { default: "moss.600", _dark: "moss.200" },
+    // This app's lease statuses (StatusBadge).
+    successSoft: { default: "moss.50", _dark: "moss.900" },
+    successText: { default: "moss.700", _dark: "moss.200" },
+    successBorder: { default: "moss.300", _dark: "moss.700" },
+    warmText: { default: "brass.700", _dark: "brass.100" },
+    dangerBorder: { default: "brick.200", _dark: "brick.700" },
 
     surfaceFloating: {
       default: "rgba(251,249,244,0.94)",

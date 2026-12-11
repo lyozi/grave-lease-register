@@ -3,12 +3,13 @@ import React from "react";
 
 interface SpinnerOverlayProps {
   isLoading: boolean;
-  isTransparent?: boolean;
+  // What a screen reader says, in the chosen language.
+  label: string;
 }
 
 const SpinnerOverlay: React.FC<SpinnerOverlayProps> = ({
   isLoading,
-  isTransparent = false,
+  label,
 }) => {
   if (!isLoading) return null;
 
@@ -22,11 +23,11 @@ const SpinnerOverlay: React.FC<SpinnerOverlayProps> = ({
       display="flex"
       alignItems="center"
       justifyContent="center"
-      backgroundColor={isTransparent ? "transparent" : "scrim"}
+      backgroundColor="scrim"
       borderRadius="xl"
       zIndex="1000"
     >
-      <Spinner size="xl" />
+      <Spinner size="xl" label={label} />
     </Box>
   );
 };

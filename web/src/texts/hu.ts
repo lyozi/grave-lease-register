@@ -55,6 +55,7 @@ export const hu: Texts = {
   latest: 'Legutóbbi',
   justSaved: 'Új',
   grave: 'Sírhely',
+  close: 'Bezárás',
   cancel: 'Mégse',
   newLease: 'Új bérlet',
   renewQuestion: (leaseholder) => `Meghosszabbítja ${leaseholder} bérletét?`,
