@@ -52,12 +52,12 @@ A szabályok működtek. Például a jegyek alügynökei maguktól a beinjektál
 |---|---|---|
 | Idő | 1 perc 52 mp | 4 perc 21 mp |
 | Felhasznált token | kb. 81 000 | kb. 104 000 |
-| Tesztek | 13 új, első futásra mind átment | 11 új, előbb mind elbukott, majd átment |
+| Tesztek | 13 új, első futásra mind átment | 11 új; 7 piros lépés a kód előtt, 4 teszt rögtön átment |
 | A másik változat tesztjei a saját kódján | mind átment | mind átment |
 | Szándékosan beültetett hibákból elkapott | 11 / 11 | 11 / 11 |
 
   A 11 beültetett hiba: a „következő nap” elhagyása, visszadátumozott késői hosszabbítás, az utolsó nap későnek számítása, aktív bérlet hosszabbítható, lejárt nem hosszabbítható, elvesző bérlőnév, a legutóbb rögzített bérlet a legkésőbbi helyett, tranzakció nélkül, megtekintő hosszabbíthat, UTC-dátum, mentés véglegesítése nélkül. Eredmény: `docs/evidence/method-comparison.txt`.
-- **Döntés és indok:** a TDD-változatot olvasztottam be, ahogy előre rögzítettük. Ennél minden teszt bizonyítottan el tudott bukni, mert a kód előtt elbukott; a sima változatnál ezt semmi nem mutatja. Mérhető minőségi különbséget nem találtam. A sima módszer ennél a jól specifikált, kis feladatnál feleannyi idő alatt ugyanolyan jó eredményt adott.
+- **Döntés és indok:** a TDD-változatot olvasztottam be, ahogy előre rögzítettük. Ennél a tesztek többségéről a futás mutatta meg, hogy el tud bukni, mert a kód előtt elbukott; a sima változatnál erre nincs bizonyíték. Egy piros lépés valódi versenyhelyzetet mutatott: tranzakció nélkül 10 egyidejű kérésből 6 sikerült. Mérhető minőségi különbséget nem találtam. A sima módszer ennél a jól specifikált, kis feladatnál feleannyi idő alatt ugyanolyan jó eredményt adott.
 - **A módszer korlátja:** egyetlen, kicsi és részletesen leírt feladat; mindkettő ugyanazt a mintakódot és `AGENTS.md`-t látta, ami kiegyenlíti a különbséget. A beültetett hibákat is az MI választotta. Bizonytalanabb követelménynél a TDD előnye nagyobb lehet.
 
 ### 3. eset – Tesztelés: a felülvizsgálat javaslatai
