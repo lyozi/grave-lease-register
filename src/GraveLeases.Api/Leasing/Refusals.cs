@@ -11,4 +11,7 @@ public static class Refusals
     public const string LeaseOverlaps = "leaseOverlaps";
     public const string NoLeaseToRenew = "noLeaseToRenew";
     public const string LeaseStillActive = "leaseStillActive";
+    public const string NameInvalid = "nameInvalid";
+    public const string PasswordTooShort = "passwordTooShort";
+    public const string NameTaken = "nameTaken";
 }

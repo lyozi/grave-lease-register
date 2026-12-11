@@ -2,6 +2,7 @@ using GraveLeases.Api;
 using GraveLeases.Api.Data;
 using GraveLeases.Api.Endpoints;
 using GraveLeases.Api.Leasing;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +22,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         return Task.CompletedTask;
     };
+    // A login from before cemeteries existed does not say whose graves to show: log in again.
+    options.Events.OnValidatePrincipal = context =>
+    {
+        if (context.Principal?.FindFirst(UserClaims.Cemetery) is null)
+            context.RejectPrincipal();
+        return Task.CompletedTask;
+    };
     options.Events.OnRedirectToAccessDenied = context =>
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -28,6 +36,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     };
 });
 builder.Services.AddAuthorization();
+
+// Each guest and registration adds 12 graves, so one address may add at most 20 accounts an hour.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AccountEndpoints.NewAccountLimit, http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromHours(1) }));
+});
 
 // In development ASP.NET throws when a request cannot be read. Answer with a plain 400 everywhere instead.
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
@@ -59,10 +76,11 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // Everything under /api needs a login unless its endpoint says otherwise.
 var api = app.MapGroup("/api").RequireAuthorization();
-api.MapLogin();
+api.MapAccounts();
 api.MapGraves();
 // Without this, an unknown address would answer 404 to someone not logged in.
 api.MapFallback("{*path}", () => Results.NotFound());

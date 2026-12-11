@@ -46,7 +46,12 @@ export type ErrorCode =
   | 'leaseOverlaps'
   | 'noLeaseToRenew'
   | 'leaseStillActive'
+  | 'nameInvalid'
+  | 'passwordTooShort'
+  | 'nameTaken'
   // Noticed by the website.
+  | 'passwordMismatch'
+  | 'tooManyRequests'
   | 'loginFailed'
   | 'loginRequired'
   | 'notAllowed'
@@ -82,6 +87,7 @@ export async function send<T>(method: 'GET' | 'POST', path: string, body?: objec
 
   if (response.status === 401) throw new ApiError('loginRequired')
   if (response.status === 403) throw new ApiError('notAllowed')
+  if (response.status === 429) throw new ApiError('tooManyRequests')
   if (response.status === 204) return undefined as T // no content
 
   const answer = await response.json()

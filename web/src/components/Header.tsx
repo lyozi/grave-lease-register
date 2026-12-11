@@ -144,7 +144,8 @@ function Account({ t, user, onLogOut }: { t: Texts; user: User | null; onLogOut:
   return (
     <>
       <Box px={{ base: 4, md: 2 }} py={{ base: 2, md: 0 }} lineHeight={1.25} textAlign={{ base: 'left', md: 'right' }}>
-        <Text fontWeight={600} fontSize="sm">{user.name}</Text>
+        {/* A guest's name, such as "guest-1a2b3c4d", means nothing to the reader. */}
+        <Text fontWeight={600} fontSize="sm">{user.name.startsWith('guest-') ? t.guestName : user.name}</Text>
         <Text fontSize="xs" color="whiteAlpha.700">{t.roles[user.role]}</Text>
       </Box>
       <Button

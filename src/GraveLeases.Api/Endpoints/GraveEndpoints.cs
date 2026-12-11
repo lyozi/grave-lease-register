@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GraveLeases.Api.Data;
 using GraveLeases.Api.Leasing;
 using Microsoft.EntityFrameworkCore;
@@ -27,9 +28,10 @@ public static class GraveEndpoints
         managerOnly.MapPost("/graves/{id}/renewal", RenewLease);
     }
 
-    private static async Task<IResult> ListGraves(RegisterDb db, TimeProvider clock)
+    private static async Task<IResult> ListGraves(RegisterDb db, TimeProvider clock, ClaimsPrincipal user)
     {
         var graves = await db.Graves.Include(grave => grave.Leases)
+            .Where(grave => grave.CemeteryId == user.GetCemeteryId())
             .OrderBy(grave => grave.Section).ThenBy(grave => grave.Row).ThenBy(grave => grave.Place)
             .ToListAsync();
 
@@ -41,9 +43,9 @@ public static class GraveEndpoints
         }));
     }
 
-    private static async Task<IResult> GetGrave(int id, RegisterDb db, TimeProvider clock)
+    private static async Task<IResult> GetGrave(int id, RegisterDb db, TimeProvider clock, ClaimsPrincipal user)
     {
-        var grave = await FindGrave(db, id);
+        var grave = await FindGrave(db, user, id);
         if (grave is null)
             return Results.NotFound(new RefusalResponse(Refusals.GraveNotFound));
 
@@ -54,13 +56,13 @@ public static class GraveEndpoints
             grave.Leases.OrderByDescending(lease => lease.End).Select(ToResponse).ToList()));
     }
 
-    private static async Task<IResult> RecordLease(int id, LeaseRequest request, RegisterDb db, TimeProvider clock)
+    private static async Task<IResult> RecordLease(int id, LeaseRequest request, RegisterDb db, TimeProvider clock, ClaimsPrincipal user)
     {
         // Takes SQLite's only write lock before reading (BEGIN IMMEDIATE). A simultaneous request waits here,
         // then sees the lease this one saved. Returning before Commit saves nothing and frees the lock.
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var grave = await FindGrave(db, id);
+        var grave = await FindGrave(db, user, id);
         if (grave is null)
             return Results.NotFound(new RefusalResponse(Refusals.GraveNotFound));
 
@@ -83,12 +85,12 @@ public static class GraveEndpoints
         return Results.Created($"/api/graves/{id}", ToResponse(lease));
     }
 
-    private static async Task<IResult> RenewLease(int id, RegisterDb db, TimeProvider clock)
+    private static async Task<IResult> RenewLease(int id, RegisterDb db, TimeProvider clock, ClaimsPrincipal user)
     {
         // Takes the write lock before reading, as in RecordLease, so two clicks cannot both renew.
         await using var transaction = await db.Database.BeginTransactionAsync();
 
-        var grave = await FindGrave(db, id);
+        var grave = await FindGrave(db, user, id);
         if (grave is null)
             return Results.NotFound(new RefusalResponse(Refusals.GraveNotFound));
 
@@ -105,8 +107,10 @@ public static class GraveEndpoints
         return Results.Created($"/api/graves/{id}", ToResponse(lease));
     }
 
-    private static Task<Grave?> FindGrave(RegisterDb db, int id) =>
-        db.Graves.Include(grave => grave.Leases).SingleOrDefaultAsync(grave => grave.Id == id);
+    /// <summary>A grave in another user's cemetery is not found, as if it did not exist.</summary>
+    private static Task<Grave?> FindGrave(RegisterDb db, ClaimsPrincipal user, int id) =>
+        db.Graves.Include(grave => grave.Leases)
+            .SingleOrDefaultAsync(grave => grave.Id == id && grave.CemeteryId == user.GetCemeteryId());
 
     private static LeaseResponse ToResponse(Lease lease) =>
         new(lease.Id, lease.Leaseholder, lease.Start, lease.End);

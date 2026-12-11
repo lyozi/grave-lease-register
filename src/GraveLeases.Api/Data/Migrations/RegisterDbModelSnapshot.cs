@@ -17,10 +17,24 @@ namespace GraveLeases.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("GraveLeases.Api.Data.Cemetery", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Cemeteries");
+                });
+
             modelBuilder.Entity("GraveLeases.Api.Data.Grave", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CemeteryId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Place")
@@ -34,7 +48,7 @@ namespace GraveLeases.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Section", "Row", "Place")
+                    b.HasIndex("CemeteryId", "Section", "Row", "Place")
                         .IsUnique();
 
                     b.ToTable("Graves");
@@ -45,6 +59,12 @@ namespace GraveLeases.Api.Data.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<int>("CemeteryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("GuestSince")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -59,6 +79,8 @@ namespace GraveLeases.Api.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CemeteryId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -92,6 +114,26 @@ namespace GraveLeases.Api.Data.Migrations
                     b.ToTable("Leases");
                 });
 
+            modelBuilder.Entity("GraveLeases.Api.Data.Grave", b =>
+                {
+                    b.HasOne("GraveLeases.Api.Data.Cemetery", null)
+                        .WithMany("Graves")
+                        .HasForeignKey("CemeteryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GraveLeases.Api.Data.User", b =>
+                {
+                    b.HasOne("GraveLeases.Api.Data.Cemetery", "Cemetery")
+                        .WithMany()
+                        .HasForeignKey("CemeteryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cemetery");
+                });
+
             modelBuilder.Entity("GraveLeases.Api.Leasing.Lease", b =>
                 {
                     b.HasOne("GraveLeases.Api.Data.Grave", null)
@@ -99,6 +141,11 @@ namespace GraveLeases.Api.Data.Migrations
                         .HasForeignKey("GraveId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GraveLeases.Api.Data.Cemetery", b =>
+                {
+                    b.Navigation("Graves");
                 });
 
             modelBuilder.Entity("GraveLeases.Api.Data.Grave", b =>

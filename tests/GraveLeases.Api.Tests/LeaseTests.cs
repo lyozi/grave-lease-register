@@ -226,11 +226,10 @@ public class LeaseTests : ApiTest
         using var db = new RegisterDb(new DbContextOptionsBuilder<RegisterDb>().UseSqlite(Connection).Options);
         db.Database.Migrate("CreateUsersAndGraves");
 
-        var user = new User { Name = "manager", Role = Roles.Manager };
-        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, "manager-demo");
-        db.Users.Add(user);
-        db.Graves.Add(new Grave { Section = 7, Row = 8, Place = 9 });
-        db.SaveChanges();
+        // Plain SQL, because today's model has columns that this old schema lacks.
+        var hash = new PasswordHasher<User>().HashPassword(null!, "manager-demo");
+        db.Database.ExecuteSql($"INSERT INTO Users (Name, Role, PasswordHash) VALUES ('manager', 'manager', {hash})");
+        db.Database.ExecuteSql($"INSERT INTO Graves (Section, Row, Place) VALUES (7, 8, 9)");
     }
 
     [Fact]
