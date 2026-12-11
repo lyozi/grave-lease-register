@@ -2,7 +2,7 @@
 
 Élő változat: https://grave-lease-register.azurewebsites.net
 
-A jelszavak itt nem a nyilvános bemutató jelszavak. A repository-ban nem szerepelnek, csak az Azure beállításaiban.
+A jelszavak itt nem a nyilvános bemutató jelszavak. A repository-ban nem szerepelnek, csak az Azure beállításaiban. Az értékelőnek nincs rájuk szüksége: a vendégbelépés és a regisztráció jelszó nélkül, illetve saját jelszóval működik.
 
 ## Felépítés és költség
 
@@ -23,6 +23,13 @@ Az adatbázis a `/home/grave-leases.db` fájl, amely a telepítések és újrain
 - 10 egyidejű, ugyanarra a sírhelyre küldött kérésből pontosan 1 sikerült (201), 9 elutasítva (409).
 - Újraindítás után a bérlet és a bejelentkezés is megmaradt. A szerveren csak a `grave-leases.db` fájl van, WAL-fájl nincs.
 - A bejelentkezési süti `secure; samesite=strict; httponly`.
+
+## Ellenőrizve a vendégbelépés után, 2026.12.11.
+
+- A temetőket bevezető migráció az élő adatbázison lefutott, az alkalmazás elindult.
+- A „Kipróbálom kezelőként” gomb belép, 12 sírhely látszik mind a négy állapottal; bérlet rögzíthető (201).
+- Egy második, megtekintő vendég az első vendég sírhelyét nem látja (404), a saját sírhelyére nem rögzíthet (403).
+- A „manager” névvel regisztrálni nem lehet (`nameTaken`).
 
 ## Újratelepítés
 
